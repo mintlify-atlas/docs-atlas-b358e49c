@@ -1,0 +1,111 @@
+---
+title: "Handle new purchases and free trials in Marketplace"
+description: "Respond to marketplace_purchase webhooks for new purchases and free trials, including the OAuth redirect flow, key payload fields, and trial expiry handling."
+---
+
+When a customer purchases your app on GitHub Marketplace, GitHub does two things in quick succession: it sends a `marketplace_purchase` webhook to your registered webhook URL, and it redirects the customer to your app's installation URL. Your app must handle both — respond to the webhook to record the subscription, and complete the OAuth flow to authenticate the customer and provision their account.
+
+## Purchase flow
+
+<Steps>
+  <Step title="Customer initiates purchase">
+    The customer clicks **Install** or **Set up a plan** on your Marketplace listing page and selects a pricing plan.
+  </Step>
+  <Step title="Customer completes GitHub checkout">
+    GitHub presents the customer with a billing confirmation page where they review the plan, agree to terms, and confirm the purchase using their GitHub payment method.
+  </Step>
+  <Step title="GitHub sends the webhook">
+    GitHub sends a `marketplace_purchase` webhook to your app's registered URL with `action: purchased`. This webhook confirms the transaction and includes the customer's account details and plan information.
+  </Step>
+  <Step title="GitHub redirects the customer">
+    GitHub redirects the customer's browser to your app's installation URL (the callback URL configured in your GitHub App or OAuth App settings).
+  </Step>
+  <Step title="Your app begins the OAuth flow">
+    Your app must immediately initiate the OAuth authorization flow with the customer. Do not defer or skip this step — GitHub Marketplace requires that authentication begins at the installation URL.
+  </Step>
+  <Step title="Your app provisions the customer">
+    After the OAuth flow completes and you have an authenticated user, provision the customer's account according to their purchased plan. Grant access to the appropriate features, set their plan tier in your database, and display their plan status in your UI.
+  </Step>
+</Steps>
+
+## Reading the webhook payload
+
+The `marketplace_purchase` webhook payload for a new purchase contains the fields you need to provision the customer correctly:
+
+| Field | Description |
+|---|---|
+| `marketplace_purchase.plan.id` | The ID of the purchased plan. Match this against your plan IDs to determine the tier. |
+| `marketplace_purchase.billing_cycle` | `"monthly"` or `"yearly"` — the customer's chosen billing frequency. |
+| `effective_date` | ISO 8601 timestamp when the plan started (or when a trial started). |
+| `marketplace_purchase.unit_count` | For per-unit plans, the number of units purchased. |
+| `marketplace_purchase.on_free_trial` | `true` if the customer is currently on a free trial; `false` for a paid purchase. |
+| `marketplace_purchase.free_trial_ends_on` | ISO 8601 date when the free trial expires. `null` if not on a trial. |
+| `sender.login` | The GitHub username of the customer who completed the purchase. |
+| `marketplace_purchase.account.type` | `"User"` or `"Organization"` — the type of account the app was purchased for. |
+
+## Handling free trials
+
+When a customer starts a free trial, `on_free_trial` is `true` and `free_trial_ends_on` contains the expiration date. Here's how to manage the trial lifecycle:
+
+<Steps>
+  <Step title="Record the trial dates">
+    Store `effective_date` (trial start) and `free_trial_ends_on` (trial end) in your database when you receive the `purchased` webhook.
+  </Step>
+  <Step title="Provision full plan features">
+    Give the customer access to all features of the plan they're trialing. The trial is a full preview, not a limited version.
+  </Step>
+  <Step title="Display remaining trial days">
+    Show the customer how many days remain in their trial in a visible part of your app's UI. This improves conversion and reduces confusion at expiry.
+  </Step>
+  <Step title="Handle trial expiry">
+    When the trial ends, GitHub automatically converts the customer to the paid plan and sends a `marketplace_purchase` webhook with `action: changed` and `on_free_trial: false`. Your app should provision the paid plan features immediately upon receiving this event.
+  </Step>
+</Steps>
+
+<Tip>
+  Do not wait for the trial expiry webhook to gate plan features. Provision features at purchase time and only change access when you receive the `changed` or `cancelled` event.
+</Tip>
+
+## Webhook payload example
+
+Below is an example `marketplace_purchase` payload for a new paid purchase:
+
+```json
+{
+  "action": "purchased",
+  "effective_date": "2021-01-01T00:00:00+00:00",
+  "sender": {
+    "login": "octocat",
+    "type": "User"
+  },
+  "marketplace_purchase": {
+    "account": {
+      "type": "Organization",
+      "id": 18404719,
+      "login": "github"
+    },
+    "billing_cycle": "monthly",
+    "unit_count": 1,
+    "on_free_trial": false,
+    "free_trial_ends_on": null,
+    "plan": {
+      "id": 435,
+      "name": "Flat Rate",
+      "unit_name": null,
+      "monthly_price_in_cents": 1500,
+      "yearly_price_in_cents": 15000,
+      "price_model": "FLAT_RATE"
+    }
+  }
+}
+```
+
+For a free trial purchase, the same payload would have `"on_free_trial": true` and a date string in `"free_trial_ends_on"`.
+
+## Validating the webhook
+
+Always validate the `X-Hub-Signature-256` header before processing a webhook payload. See [Webhook events reference](/marketplace/billing/webhook-events) for validation instructions and a Node.js code example.
+
+<Note>
+  Respond to all webhook requests with a 2xx HTTP status code within 10 seconds. If your provisioning logic takes longer, enqueue the event and process it asynchronously. GitHub will retry failed deliveries, so make your webhook handler idempotent — processing the same `purchased` event twice should not create duplicate accounts.
+</Note>

@@ -1,0 +1,70 @@
+---
+title: "Manage GitHub Classroom: rosters, settings, and archiving"
+description: "Create classrooms, manage student rosters, connect a learning management system, rename, archive, and delete classrooms in GitHub Classroom."
+---
+
+A classroom is the core organizational unit in GitHub Classroom. Each classroom is linked to a single GitHub organization, which hosts all student and group repositories created for that classroom's assignments.
+
+## Create a classroom
+
+1. Go to [classroom.github.com](https://classroom.github.com) and click **New classroom**.
+2. Select the GitHub organization to link this classroom to, or create a new organization.
+3. Enter a name for the classroom and click **Create classroom**.
+
+## Manage the roster
+
+The roster maps student identifiers to GitHub accounts. Students link their GitHub account to their identifier when they accept their first assignment.
+
+### Create or update a roster
+
+1. Open the classroom and click **Students** in the sidebar.
+2. Enter student identifiers manually — names, student IDs, email addresses, or any unique string — or upload a CSV file.
+3. Click **Create roster** (or **Update students** if a roster already exists).
+
+You can use any identifier that uniquely identifies a student in your course. Students select their own identifier from the list when they accept an assignment.
+
+### Import from an LMS
+
+GitHub Classroom supports LTI-compatible learning management systems including Canvas, Moodle, Google Classroom, and Sakai.
+
+<Steps>
+  <Step title="Open the LMS import dialog">
+    In your classroom, click **Students** > **Import from LMS**.
+  </Step>
+  <Step title="Select your LMS">
+    Choose your learning management system from the list.
+  </Step>
+  <Step title="Copy the connection credentials">
+    GitHub Classroom generates a **Consumer Key**, **Shared Secret**, and **Launch URL**.
+  </Step>
+  <Step title="Configure the external tool in your LMS">
+    Paste the Consumer Key, Shared Secret, and Launch URL into your LMS's external tool settings. The exact location depends on your LMS — consult your LMS documentation for details.
+  </Step>
+  <Step title="Launch from your LMS">
+    After saving the external tool, launch GitHub Classroom from your LMS to sync the roster automatically.
+  </Step>
+</Steps>
+
+## Rename a classroom
+
+1. Open the classroom and click **Settings** in the sidebar.
+2. Type the new name in the classroom name field.
+3. Click **Rename classroom**.
+
+## Archive and unarchive a classroom
+
+Archiving a classroom makes it read-only. Existing repositories remain accessible, but you cannot create new assignments or modify roster settings. Archiving is the recommended alternative to deletion when you want to preserve student work.
+
+- **Archive:** click the **⋯** menu next to the classroom name on the dashboard > **Archive**.
+- **Unarchive:** click the **⋯** menu > **Unarchive**.
+
+## Delete a classroom
+
+<Warning>
+  Deleting a classroom is permanent and cannot be undone. Student repositories in the linked GitHub organization are not deleted, but all assignment data and roster information are removed from GitHub Classroom. Consider archiving instead.
+</Warning>
+
+1. Open the classroom and click **Settings** in the sidebar.
+2. Scroll to the danger zone and click **Delete classroom**.
+3. Type the classroom name to confirm.
+4. Click **Delete classroom**.

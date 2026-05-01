@@ -1,0 +1,118 @@
+---
+title: "Store workflow data as artifacts in GitHub Actions"
+description: "Upload build outputs, test results, and other files as artifacts using actions/upload-artifact, then download them from the UI or in a later workflow job."
+---
+
+Artifacts are files produced during a workflow run that you want to preserve after the run completes. Common uses include storing compiled binaries, coverage reports, test results, and log files for later inspection. You can also use artifacts to pass data between jobs in the same workflow—since each job runs on a fresh runner with its own filesystem, artifacts are the standard mechanism for sharing files across job boundaries.
+
+## Upload an artifact
+
+Use the `actions/upload-artifact` action in a step to save files or directories as a named artifact.
+
+```yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build
+        run: npm run build
+      - name: Upload build output
+        uses: actions/upload-artifact@v3
+        with:
+          name: build-output
+          path: dist/
+```
+
+The `name` field sets the artifact's display name in the GitHub UI and is used when downloading by name. The `path` field accepts a file, a directory, or a glob pattern.
+
+## Download an artifact in a later job
+
+Use `actions/download-artifact` in a job that depends on the artifact producer. The `needs:` key ensures the download job runs only after the build job completes.
+
+```yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build
+        run: npm run build
+      - uses: actions/upload-artifact@v3
+        with:
+          name: build-output
+          path: dist/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v3
+        with:
+          name: build-output
+      - run: ls -la
+```
+
+By default, `actions/download-artifact` places the artifact's contents in the current working directory. Use the `path` input to specify a different destination.
+
+## Download artifacts from the UI
+
+You can also download artifacts directly from the GitHub web interface without a workflow step.
+
+1. Navigate to the **Actions** tab in your repository.
+2. Click the workflow run that produced the artifact.
+3. Scroll down to the **Artifacts** section at the bottom of the run summary page.
+4. Click the artifact name to download it as a `.zip` file.
+
+To delete an artifact from the same page, click the trash icon next to the artifact name. Deletion is permanent and cannot be undone.
+
+## Configure retention periods
+
+By default, artifacts are retained for **90 days** on GitHub Free and GitHub Pro plans. You can shorten or extend this on a per-artifact basis using the `retention-days` input:
+
+```yaml
+    - uses: actions/upload-artifact@v3
+      with:
+        name: my-artifact
+        path: output/
+        retention-days: 5
+```
+
+Setting `retention-days: 5` deletes the artifact 5 days after the workflow run completes. The minimum value is 1 day; the maximum is controlled by your repository or organization settings.
+
+<Note>
+The maximum artifact size on GitHub Free plans is **500 MB per artifact**. Larger uploads will fail. If you need to store larger build outputs, consider publishing them to a package registry or an external storage service instead.
+</Note>
+
+## Pass data between jobs
+
+The following example workflow uses artifacts to pass a computed value from one job to another—a common pattern for matrix builds, multi-stage pipelines, and test/deploy workflows.
+
+```yaml
+jobs:
+  job1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compute a value
+        run: echo 42 > value.txt
+      - uses: actions/upload-artifact@v3
+        with:
+          name: shared-value
+          path: value.txt
+
+  job2:
+    needs: job1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v3
+        with:
+          name: shared-value
+      - name: Use the value
+        run: cat value.txt
+```
+
+`job2` waits for `job1` to finish (via `needs: job1`), then downloads the `shared-value` artifact and reads `value.txt`. The output of the final step is `42`.
+
+<Tip>
+For small scalar values (strings, numbers, booleans), consider using [job outputs](https://docs.github.com/en/actions/using-jobs/defining-outputs-for-jobs) instead of artifacts. Job outputs are simpler to configure and don't consume artifact storage quota.
+</Tip>

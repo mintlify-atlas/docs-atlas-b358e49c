@@ -1,0 +1,90 @@
+---
+title: "Use autograding to test student submissions automatically"
+description: "Configure GitHub Classroom autograding with run command, input/output, or setup-plus-I/O tests that run automatically on GitHub Actions when students push code."
+---
+
+Autograding runs automated tests against student submissions every time a student pushes to their assignment repository. Tests run on GitHub Actions using GitHub-hosted runners, and results are visible to both you and the student — no manual grading infrastructure required.
+
+## Test types
+
+<Tabs>
+  <Tab title="Run command">
+    Runs a shell command and checks the exit code. A zero exit code means the test passed; any non-zero exit code means the test failed. Use this type to run a full test suite such as `pytest`, `npm test`, or `make test`.
+  </Tab>
+  <Tab title="Input/output">
+    Provides text to standard input (stdin) and compares the program's standard output (stdout) against expected output. Useful for assignments where students write a program that reads input and prints a result.
+  </Tab>
+  <Tab title="I/O test with setup">
+    Runs a setup command first — for example, to compile source code — and then performs the standard input/output test. Use this type for compiled languages like C, C++, or Java.
+  </Tab>
+</Tabs>
+
+## Add autograding tests
+
+<Steps>
+  <Step title="Open the grading section">
+    When creating or editing an assignment, scroll to **Grading and feedback** and click **Add autograding test**.
+  </Step>
+
+  <Step title="Select the test type">
+    Choose **Run command**, **Input/output**, or **I/O test with setup** from the dropdown.
+  </Step>
+
+  <Step title="Configure the test">
+    Fill in the fields for your chosen test type:
+
+    | Field | Description |
+    |---|---|
+    | Test name | A short label shown in the results view |
+    | Setup command | (I/O with setup only) Command to run before the test, e.g., `gcc solution.c -o solution` |
+    | Run command | The command to execute, e.g., `python solution.py` or `./solution` |
+    | Input (stdin) | (Input/output only) Text to pipe to the program |
+    | Expected output | The exact or approximate output the program should produce |
+    | Comparison | **Exact** requires a character-for-character match; **Included** requires expected output to appear anywhere in actual output |
+    | Points | Point value for this test |
+  </Step>
+
+  <Step title="Save the test case">
+    Click **Save test case**. Repeat to add additional tests — up to 10 tests per assignment.
+  </Step>
+</Steps>
+
+## Example configuration
+
+The following test checks that a Python script correctly adds two numbers read from stdin.
+
+<CodeGroup>
+
+```text Test settings
+Test name:        Add two numbers
+Run command:      python solution.py
+Input (stdin):    3
+                  4
+Expected output:  7
+Comparison:       Exact
+Points:           10
+```
+
+```python solution.py (expected student code)
+a = int(input())
+b = int(input())
+print(a + b)
+```
+
+</CodeGroup>
+
+## View autograding results
+
+1. Open the assignment in GitHub Classroom and click a student's repository link.
+2. In the student's repository, click the **Actions** tab.
+3. Open the **GitHub Classroom Workflow** run to see pass/fail status for each individual test.
+
+A green checkmark indicates all tests passed. A red X indicates one or more tests failed. Students can also see these results in their own repository's Actions tab.
+
+<Tip>
+  For assignments with complex logic, use the **Run command** test type to run an existing test suite (e.g., `pytest tests/` or `npm test`). This gives you more control over test cases without being limited to stdin/stdout comparison.
+</Tip>
+
+<Note>
+  Autograding uses GitHub-hosted runners. Test results are visible to both students and instructors as soon as the workflow completes.
+</Note>

@@ -1,0 +1,118 @@
+---
+title: "Create a Docker container action for GitHub Actions"
+description: "Build a Docker container action with a Dockerfile, action.yml metadata file, and entrypoint script that runs consistently on any Linux GitHub Actions runner."
+---
+
+Docker container actions package your action's code and all its dependencies into a container image, giving you a consistent Linux environment regardless of what software the runner has installed. Because you control the entire environment—OS, runtime, libraries—Docker actions support any language or tool. The tradeoff is that they only run on Linux runners and have a longer startup time than JavaScript actions.
+
+## Prerequisites
+
+- A public GitHub repository to host the action (required for publishing to the Marketplace; a private repository works for internal use)
+- Docker installed locally if you want to build and test the image before pushing
+
+## Build the action
+
+<Steps>
+  <Step title="Create the action metadata file">
+    In the root of your repository, create `action.yml`. This file defines the action's interface—its inputs, outputs, and how to run it.
+
+    ```yaml
+    name: 'Hello World'
+    description: 'Greet someone'
+    inputs:
+      who-to-greet:
+        description: 'Who to greet'
+        required: true
+        default: 'World'
+    outputs:
+      random-number:
+        description: 'A random number'
+    runs:
+      using: 'docker'
+      image: 'Dockerfile'
+      args:
+        - ${{ inputs.who-to-greet }}
+    ```
+
+    The `runs.image: 'Dockerfile'` tells GitHub Actions to build the image from the `Dockerfile` in the same directory. The `args` list passes input values to the container's entrypoint at runtime.
+  </Step>
+  <Step title="Create the Dockerfile">
+    Create a `Dockerfile` in the repository root that defines your container image:
+
+    ```dockerfile
+    FROM alpine:3.10
+    COPY entrypoint.sh /entrypoint.sh
+    RUN chmod +x /entrypoint.sh
+    ENTRYPOINT ["/entrypoint.sh"]
+    ```
+
+    This uses a minimal Alpine Linux base image, copies the entrypoint script into the image, makes it executable, and sets it as the container's entrypoint. Keep your base image small—Alpine or Debian slim variants reduce build time.
+  </Step>
+  <Step title="Create the entrypoint script">
+    Create `entrypoint.sh` in the repository root:
+
+    ```bash
+    #!/bin/sh -l
+    echo "Hello $1"
+    echo "::set-output name=random-number::$(expr $RANDOM)"
+    ```
+
+    The script receives the `who-to-greet` input as its first positional argument (`$1`). It also uses a [workflow command](https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions) (`::set-output`) to pass a random number back to the workflow as an output value.
+
+    Make sure the file uses Unix line endings (`LF`, not `CRLF`) and is executable. On macOS or Linux:
+
+    ```bash
+    chmod +x entrypoint.sh
+    ```
+  </Step>
+  <Step title="Create a workflow to test the action">
+    Create `.github/workflows/test.yml` in the same repository to verify the action works:
+
+    ```yaml
+    name: Test Hello World action
+    on: [push]
+    jobs:
+      hello:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v3
+          - name: Hello action
+            id: hello
+            uses: ./
+            with:
+              who-to-greet: 'Mona the Octocat'
+          - name: Print the output
+            run: echo "Random number was ${{ steps.hello.outputs.random-number }}"
+    ```
+
+    The `uses: ./` syntax tells GitHub Actions to use the action defined in the current repository at the current commit. The `id: hello` lets later steps reference the action's outputs.
+  </Step>
+  <Step title="Commit and push all files">
+    Commit and push `action.yml`, `Dockerfile`, and `entrypoint.sh` to trigger the test workflow.
+
+    ```bash
+    git add action.yml Dockerfile entrypoint.sh .github/workflows/test.yml
+    git commit -m "Add Docker container action"
+    git push
+    ```
+  </Step>
+</Steps>
+
+<Note>
+Docker container actions only run on Linux runners (`runs-on: ubuntu-latest` or any other Linux label). If a workflow tries to run a Docker container action on a Windows or macOS runner, the job will fail.
+</Note>
+
+## View the workflow results
+
+After pushing, navigate to the **Actions** tab in your repository. Select the **Test Hello World action** workflow, then click the latest run. Click the **hello** job to expand the step logs. You should see output like:
+
+```
+Hello Mona the Octocat
+Random number was 17423
+```
+
+The **Print the output** step confirms that output values pass correctly from the container action back to the workflow.
+
+## Next steps
+
+Once your action works locally, you can share it with others by publishing it to the GitHub Marketplace. See [Publish a GitHub Action to GitHub Marketplace](/actions/creating-actions/publishing-to-marketplace) for the full release process.

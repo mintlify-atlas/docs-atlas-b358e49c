@@ -1,0 +1,79 @@
+---
+title: "Search, download, and delete GitHub Actions logs"
+description: "Search within workflow run logs, download log archives as zip files, and permanently delete logs from a workflow run in GitHub Actions."
+---
+
+Workflow logs capture the standard output and standard error (stdout/stderr) of every step in a job. When a build fails or produces unexpected output, the logs are your first diagnostic tool. GitHub lets you search logs in the browser, download them for offline analysis, and permanently delete them when they're no longer needed.
+
+## Search logs
+
+The in-browser search filters the currently visible job log in real time, which is useful for jumping to a specific error message or keyword without scrolling through hundreds of lines.
+
+1. Open a workflow run by clicking it in the **Actions** tab.
+2. In the **Jobs** sidebar (or the visualization graph), click the job whose logs you want to search.
+3. In the top-right corner of the log view, click the **Search logs** box and type your search term.
+
+GitHub highlights matching lines and jumps to the first match. Use the up/down arrows next to the search box to navigate between matches.
+
+<Note>
+Log search applies only to the job that is currently open. To search across all jobs in a run, download the full log archive and search locally.
+</Note>
+
+## Download logs
+
+You can download a complete archive of all logs for a job or for the entire workflow run.
+
+### Download logs for a single job
+
+1. Open the workflow run and click into the job whose logs you want.
+2. In the top-right corner of the log view, click the gear icon (or the kebab menu `⋯`).
+3. Select **Download log archive**.
+
+The browser downloads a `.zip` file. When you unzip it, you'll find one plain-text file per step, named by step number and step name (for example, `1_Set up job.txt`, `2_Run tests.txt`).
+
+### Download logs via the API
+
+You can also retrieve log archives programmatically using the GitHub REST API or the `gh` CLI:
+
+```bash
+gh run download RUN_ID --log
+```
+
+Replace `RUN_ID` with the numeric ID visible in the URL of the run page (for example, `https://github.com/OWNER/REPO/actions/runs/1234567890`).
+
+## Delete logs
+
+Deleting logs removes them permanently from GitHub's servers and frees up storage. You delete all logs for a workflow run at once—you cannot delete logs for individual jobs.
+
+1. Navigate to the workflow run page (not an individual job page).
+2. In the top-right corner, click the kebab menu icon (`⋯`).
+3. Click **Delete all logs**.
+4. Read the confirmation prompt and click **Delete logs** to confirm.
+
+After deletion, the run page still exists but all log content is gone. The **Delete all logs** button is removed from the page to confirm that no logs remain.
+
+<Warning>
+Deleted logs cannot be recovered. If you need to preserve logs for compliance, auditing, or debugging purposes, download the archive before deleting.
+</Warning>
+
+## Annotating logs with workflow commands
+
+Your action or shell scripts can write structured messages to the log using workflow commands. These commands appear as formatted annotations in the GitHub UI rather than plain text.
+
+```bash
+echo "::debug::This is a debug message"
+echo "::notice::Build completed with 3 warnings"
+echo "::warning file=src/app.js,line=42::Deprecated API usage"
+echo "::error file=src/app.js,line=99::Null pointer exception"
+```
+
+| Command | Appearance in logs |
+|---------|-------------------|
+| `::debug::` | Visible only when debug logging is enabled |
+| `::notice::` | Blue information banner |
+| `::warning::` | Yellow warning annotation, also shown on the run summary |
+| `::error::` | Red error annotation, also shown on the run summary |
+
+<Tip>
+To enable debug-level logs for a re-run, go to the run page, click **Re-run jobs** > **Re-run all jobs**, and check the **Enable debug logging** checkbox before confirming.
+</Tip>

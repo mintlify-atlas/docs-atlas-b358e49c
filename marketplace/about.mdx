@@ -1,0 +1,73 @@
+---
+title: "About GitHub Marketplace: apps and actions hub"
+description: "GitHub Marketplace is where developers find, share, and sell apps and GitHub Actions that extend and automate the GitHub platform for teams of every size."
+---
+
+GitHub Marketplace is a storefront built into GitHub where you can discover, install, and purchase tools that extend GitHub's functionality. Whether you're looking for a code quality scanner, a CI/CD integration, or a reusable workflow step, Marketplace gives you a single place to find apps and actions that fit into your existing GitHub workflows — and a platform to publish your own tools to millions of developers.
+
+## Types of listings
+
+Marketplace hosts two broad categories of listings:
+
+**Apps** connect external services to GitHub repositories and organizations. There are two kinds:
+
+- **GitHub Apps** — the recommended app type. They authenticate as themselves, request fine-grained permissions, and can be installed on individual repositories or entire organizations.
+- **OAuth Apps** — authenticate on behalf of a user and use OAuth scopes to request access. GitHub Apps are preferred for new integrations.
+
+**Actions** are reusable steps you drop into a GitHub Actions workflow. They can run scripts, call APIs, or wrap complex logic behind a single `uses:` line. Actions are always free; they don't go through the paid listing process.
+
+## Verified vs. unverified listings
+
+<Tabs>
+  <Tab title="Verified">
+    Verified apps display a **green badge** next to the publisher's name. Verification means GitHub has confirmed the publishing organization's identity, enabled two-factor authentication, verified a domain, and reviewed the app's billing webhook integration. Only verified creators can offer paid pricing plans.
+  </Tab>
+  <Tab title="Unverified">
+    Unverified apps display a **grey badge**. They haven't gone through the security and identity review. Unverified apps can still be listed on Marketplace, but they can only offer free plans.
+  </Tab>
+</Tabs>
+
+## How to find apps
+
+Browse the full catalog at [github.com/marketplace](https://github.com/marketplace). You can:
+
+- Filter by **category** (e.g., Code quality, CI/CD, Project management, Monitoring)
+- Search by **app name** or keyword
+- Filter by **pricing** (free, paid, free trial available)
+- Sort by popularity or newest listings
+
+Each listing page includes a description, screenshots, pricing plans, and a link to the developer's documentation.
+
+## Publishing an app
+
+Getting your app in front of GitHub's developer community involves a few ordered steps:
+
+<Steps>
+  <Step title="Create your app">
+    Build a GitHub App or OAuth App in your GitHub Developer Settings. Your app must be publicly accessible before you can list it.
+  </Step>
+  <Step title="Draft your listing">
+    Go to [github.com/marketplace/manage](https://github.com/marketplace/manage) and create a draft listing. Add your app's name, tagline, category, description, and screenshots.
+  </Step>
+  <Step title="Set pricing plans">
+    Choose between free, flat-rate, and per-unit pricing. Configure monthly and annual billing options if you plan to charge for your app.
+  </Step>
+  <Step title="Request verification">
+    If you want to offer paid plans, transfer your app to an organization account and request verification. GitHub will review your listing and billing integration.
+  </Step>
+  <Step title="Publish">
+    Once approved, your listing goes live and is discoverable by all GitHub users.
+  </Step>
+</Steps>
+
+<CardGroup cols={3}>
+  <Card title="List your app" icon="rocket" href="/marketplace/listing/drafting">
+    Create a draft listing and fill out your app's details, screenshots, and webhook configuration.
+  </Card>
+  <Card title="Pricing plans" icon="credit-card" href="/marketplace/listing/pricing-plans">
+    Set up free, flat-rate, or per-unit pricing with monthly and annual billing options.
+  </Card>
+  <Card title="Requirements" icon="clipboard-check" href="/marketplace/requirements">
+    Review the technical, brand, and billing requirements your app must meet before publishing.
+  </Card>
+</CardGroup>

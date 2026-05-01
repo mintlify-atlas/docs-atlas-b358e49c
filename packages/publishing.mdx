@@ -1,0 +1,220 @@
+---
+title: "Publish packages to GitHub Packages registries"
+description: "Authenticate and publish npm, Maven, Gradle, NuGet, and RubyGems packages to GitHub Packages by configuring your package manager to point at GitHub's registry."
+---
+
+GitHub Packages supports multiple package managers. Each requires two things: configuring authentication with a personal access token or `GITHUB_TOKEN`, and pointing the package manager at GitHub's registry URL instead of the default public registry. The steps below cover each supported ecosystem.
+
+## Authentication
+
+For local publishing, create a personal access token (classic) with the `write:packages` scope. For CI/CD pipelines using GitHub Actions, use `${{ secrets.GITHUB_TOKEN }}` instead — this avoids storing long-lived credentials and the token is automatically scoped to the repository.
+
+<Tabs>
+  <Tab title="npm">
+    **1. Configure the registry**
+
+    Create a `.npmrc` file in your project root:
+
+    ```text
+    //npm.pkg.github.com/:_authToken=TOKEN
+    @OWNER:registry=https://npm.pkg.github.com
+    ```
+
+    Replace `TOKEN` with your personal access token and `OWNER` with your GitHub username or organization name.
+
+    **2. Update `package.json`**
+
+    Set the `name` field to use your GitHub owner as a scope, and add a `publishConfig` entry:
+
+    ```json
+    {
+      "name": "@OWNER/package-name",
+      "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+      }
+    }
+    ```
+
+    **3. Publish**
+
+    ```bash
+    npm publish
+    ```
+
+    **Using `GITHUB_TOKEN` in Actions:**
+
+    ```yaml
+    - name: Publish npm package
+      run: npm publish
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ```
+  </Tab>
+  <Tab title="Maven">
+    **1. Add distribution management to `pom.xml`**
+
+    ```xml
+    <distributionManagement>
+      <repository>
+        <id>github</id>
+        <name>GitHub OWNER Apache Maven Packages</name>
+        <url>https://maven.pkg.github.com/OWNER/REPOSITORY</url>
+      </repository>
+    </distributionManagement>
+    ```
+
+    Replace `OWNER` with your GitHub username or organization name and `REPOSITORY` with your repository name.
+
+    **2. Add credentials to `~/.m2/settings.xml`**
+
+    ```xml
+    <settings>
+      <servers>
+        <server>
+          <id>github</id>
+          <username>USERNAME</username>
+          <password>TOKEN</password>
+        </server>
+      </servers>
+    </settings>
+    ```
+
+    Replace `USERNAME` with your GitHub username and `TOKEN` with your personal access token.
+
+    **3. Deploy**
+
+    ```bash
+    mvn deploy
+    ```
+  </Tab>
+  <Tab title="Gradle">
+    **1. Add the publishing plugin and repository to `build.gradle`**
+
+    ```groovy
+    plugins {
+        id 'maven-publish'
+    }
+
+    publishing {
+        repositories {
+            maven {
+                name = "GitHubPackages"
+                url = uri("https://maven.pkg.github.com/OWNER/REPOSITORY")
+                credentials {
+                    username = project.findProperty("gpr.user") ?: System.getenv("USERNAME")
+                    password = project.findProperty("gpr.key") ?: System.getenv("TOKEN")
+                }
+            }
+        }
+        publications {
+            gpr(MavenPublication) {
+                from(components.java)
+            }
+        }
+    }
+    ```
+
+    **2. Publish**
+
+    ```bash
+    gradle publish
+    ```
+
+    Pass credentials via environment variables or `gradle.properties`.
+  </Tab>
+  <Tab title="NuGet">
+    **1. Add the GitHub Packages source**
+
+    ```bash
+    dotnet nuget add source \
+      --username USERNAME \
+      --password TOKEN \
+      --store-password-in-clear-text \
+      --name github \
+      "https://nuget.pkg.github.com/OWNER/index.json"
+    ```
+
+    Replace `USERNAME` with your GitHub username, `TOKEN` with your personal access token, and `OWNER` with your GitHub username or organization name.
+
+    **2. Pack and push**
+
+    ```bash
+    dotnet pack --configuration Release
+    dotnet nuget push "bin/Release/*.nupkg" --source "github"
+    ```
+  </Tab>
+  <Tab title="RubyGems">
+    **1. Configure gem credentials**
+
+    Create or edit `~/.gem/credentials`:
+
+    ```yaml
+    ---
+    :github: Bearer TOKEN
+    ```
+
+    Replace `TOKEN` with your personal access token. Set file permissions to `0600`:
+
+    ```bash
+    chmod 0600 ~/.gem/credentials
+    ```
+
+    **2. Update your gemspec**
+
+    Point the gemspec metadata at your GitHub repository:
+
+    ```ruby
+    Gem::Specification.new do |spec|
+      spec.homepage = "https://github.com/OWNER/REPOSITORY"
+      spec.metadata["source_code_uri"] = "https://github.com/OWNER/REPOSITORY"
+    end
+    ```
+
+    **3. Build and push**
+
+    ```bash
+    gem build GEMSPEC_FILE
+    gem push --key github \
+      --host https://rubygems.pkg.github.com/OWNER \
+      PKG_FILE
+    ```
+
+    Replace `GEMSPEC_FILE` with the path to your `.gemspec` file, `OWNER` with your GitHub username or organization name, and `PKG_FILE` with the generated `.gem` file.
+  </Tab>
+</Tabs>
+
+## Publishing in CI/CD with `GITHUB_TOKEN`
+
+Using `GITHUB_TOKEN` in Actions is the recommended approach for automated publishing. It avoids storing long-lived personal access tokens as secrets and automatically scopes permissions to the current repository.
+
+```yaml
+name: Publish package
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          registry-url: 'https://npm.pkg.github.com'
+      - name: Install dependencies
+        run: npm ci
+      - name: Publish npm package
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+<Tip>
+  Trigger package publishing from a `release` event rather than every push to `main`. This keeps published versions aligned with your release tags and avoids cluttering your package history with intermediate builds.
+</Tip>

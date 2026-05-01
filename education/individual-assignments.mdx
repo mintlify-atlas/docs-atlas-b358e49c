@@ -1,0 +1,68 @@
+---
+title: "Create individual assignments in GitHub Classroom"
+description: "Create individual coding assignments in GitHub Classroom with starter code, deadlines, feedback pull requests, and autograding for every student."
+---
+
+Individual assignments give each student their own private repository pre-populated with your starter code. Students work independently, and you can monitor submissions, run automated tests, and leave inline code feedback — all from the GitHub Classroom dashboard.
+
+<Steps>
+  <Step title="Open the new assignment form">
+    In your classroom, click **New assignment**.
+  </Step>
+
+  <Step title="Set the assignment title">
+    Enter a title for the assignment. The title becomes the prefix for every student repository. For example, the title `assignment-1` produces repositories named `assignment-1-octocat`, `assignment-1-mona`, and so on.
+  </Step>
+
+  <Step title="Set an optional deadline">
+    Choose a deadline date and time. After the deadline, students can still push code, but late submissions are flagged in the submission view.
+  </Step>
+
+  <Step title="Select individual assignment">
+    Under **Individual or group assignment**, select **Individual assignment**.
+  </Step>
+
+  <Step title="Choose repository visibility">
+    Select **Private** (recommended) so students cannot see each other's work, or **Public** if visibility is acceptable for your course.
+  </Step>
+
+  <Step title="Add a template repository (optional)">
+    Select a template repository to use as starter code. Every student repository is initialized with the contents of this template. The template repository must belong to your GitHub organization.
+  </Step>
+
+  <Step title="Configure an online IDE (optional)">
+    Select **Repl.it** or **MakeCode Arcade** to let students open and edit their code in a browser without cloning. See the [online IDE integration guide](/education/online-ide-integration) for details.
+  </Step>
+
+  <Step title="Enable autograding (optional)">
+    Add automated tests that run every time a student pushes code. See the [autograding guide](/education/autograding) for configuration details.
+  </Step>
+
+  <Step title="Enable a feedback pull request (optional)">
+    Turn on **Enable feedback pull requests** to automatically create a pull request in each student's repository. You can leave inline code review comments directly on the pull request.
+  </Step>
+
+  <Step title="Create the assignment">
+    Click **Create assignment**. GitHub Classroom generates the assignment and displays the invitation link.
+  </Step>
+
+  <Step title="Share the invitation link">
+    Copy and share the invitation link with your students via email, your LMS, or your course portal.
+  </Step>
+</Steps>
+
+## What students see
+
+When a student clicks the invitation link and signs in to GitHub, Classroom immediately creates a private repository in your organization. If you configured an online IDE, the assignment README contains a button to open their code in the browser. Students push completed work to their repository directly.
+
+## Monitor submissions
+
+Open the assignment and click **All students** to see who has accepted the assignment, when they last pushed, and whether autograding tests passed or failed.
+
+<Tip>
+  Enable the feedback pull request when creating the assignment so you can leave inline comments on specific lines of student code — no need to clone repositories locally.
+</Tip>
+
+<Note>
+  You cannot convert an individual assignment to a group assignment after creation. If you need group collaboration, create a separate group assignment.
+</Note>

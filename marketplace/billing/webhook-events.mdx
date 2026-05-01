@@ -1,0 +1,156 @@
+---
+title: "GitHub Marketplace webhook events reference"
+description: "Reference for marketplace_purchase webhook event actions, payload fields, signature validation, and processing guidelines for Marketplace billing events."
+---
+
+GitHub sends a `marketplace_purchase` webhook event to your app's registered webhook URL whenever a customer's subscription changes. Every billing action — new purchase, upgrade, downgrade, cancellation, and free trial change — triggers one of these events. Your app must respond to every event type to keep plan state accurate and provide customers with the correct level of access.
+
+## Event actions
+
+| Action | When it fires |
+|---|---|
+| `purchased` | A customer purchases a new plan or starts a free trial. |
+| `pending_change` | A customer schedules a downgrade or cancellation. The change takes effect at the end of the current billing period. |
+| `pending_change_cancelled` | A customer cancels a scheduled downgrade before it takes effect. The original plan is restored. |
+| `changed` | A plan upgrade takes effect immediately, a billing cycle changes, or a free trial converts to a paid subscription. |
+| `cancelled` | A subscription is cancelled at the end of the billing period. |
+
+## Webhook payload structure
+
+Every `marketplace_purchase` event shares the same top-level structure. Some fields may be `null` depending on the event action and plan type.
+
+```json
+{
+  "action": "purchased | pending_change | pending_change_cancelled | changed | cancelled",
+  "effective_date": "ISO 8601 timestamp",
+  "sender": {
+    "login": "string",
+    "id": "integer",
+    "type": "User | Organization"
+  },
+  "marketplace_purchase": {
+    "account": {
+      "type": "User | Organization",
+      "id": "integer",
+      "login": "string",
+      "organization_billing_email": "string or null"
+    },
+    "billing_cycle": "monthly | yearly",
+    "unit_count": "integer",
+    "on_free_trial": "boolean",
+    "free_trial_ends_on": "ISO 8601 timestamp or null",
+    "next_billing_date": "ISO 8601 timestamp or null",
+    "plan": {
+      "id": "integer",
+      "name": "string",
+      "description": "string",
+      "monthly_price_in_cents": "integer",
+      "yearly_price_in_cents": "integer",
+      "price_model": "FREE | FLAT_RATE | PER_UNIT",
+      "unit_name": "string or null",
+      "bullets": ["string"]
+    }
+  }
+}
+```
+
+## Key payload fields
+
+<AccordionGroup>
+  <Accordion title="action">
+    The type of billing event. Always check this field first to route your webhook handler to the correct logic.
+  </Accordion>
+  <Accordion title="effective_date">
+    ISO 8601 timestamp indicating when the event takes or took effect. For `purchased` and `changed` events, this is the moment the change happened. For `pending_change` events, this is the future date when the change will take effect — store it and use it to schedule the transition in your app.
+  </Accordion>
+  <Accordion title="sender">
+    The GitHub user who triggered the billing action (the customer who purchased, upgraded, or cancelled). `sender.login` is the customer's GitHub username; `sender.type` distinguishes between a personal account and an organization.
+  </Accordion>
+  <Accordion title="marketplace_purchase.account">
+    The account the app is installed on. This may differ from `sender` when an organization owner purchases a plan on behalf of their organization. Use `account.id` and `account.type` together as a stable identifier for the installation.
+  </Accordion>
+  <Accordion title="marketplace_purchase.plan">
+    The plan the customer is on after this event. For `pending_change`, this is the plan they will move to at `effective_date`, not their current plan. `plan.id` is the stable identifier — use it to map to your internal plan configuration.
+  </Accordion>
+  <Accordion title="marketplace_purchase.on_free_trial and free_trial_ends_on">
+    `on_free_trial` is `true` when the customer is currently in a trial period. `free_trial_ends_on` gives the exact expiry date. Both fields are present on all event types so you can always determine whether the current subscription is a trial.
+  </Accordion>
+  <Accordion title="marketplace_purchase.unit_count">
+    For per-unit pricing plans, the number of units (users, seats, repositories, etc.) the customer has purchased. For flat-rate and free plans, this is always `1`.
+  </Accordion>
+</AccordionGroup>
+
+## Validating webhook signatures
+
+GitHub signs every webhook payload using HMAC-SHA256 with the webhook secret you configured in your listing. Always validate the signature before processing a payload — this confirms the request came from GitHub and the payload wasn't tampered with in transit.
+
+The signature is in the `X-Hub-Signature-256` request header in the format `sha256=<hex digest>`.
+
+<CodeGroup>
+
+```javascript node.js
+const crypto = require('crypto');
+
+function validateSignature(payload, signature, secret) {
+  const hmac = crypto.createHmac('sha256', secret);
+  const digest = 'sha256=' + hmac.update(payload).digest('hex');
+  return crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(signature));
+}
+
+// In your webhook handler:
+app.post('/webhook', (req, res) => {
+  const signature = req.headers['x-hub-signature-256'];
+  const rawBody = req.rawBody; // unparsed request body as a string or Buffer
+
+  if (!validateSignature(rawBody, signature, process.env.WEBHOOK_SECRET)) {
+    return res.status(401).send('Invalid signature');
+  }
+
+  const event = JSON.parse(rawBody);
+  // handle event.action ...
+  res.status(200).send('OK');
+});
+```
+
+```python python
+import hashlib
+import hmac
+import os
+
+def validate_signature(payload: bytes, signature: str, secret: str) -> bool:
+    expected = 'sha256=' + hmac.new(
+        secret.encode('utf-8'),
+        payload,
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
+# In your webhook handler (Flask example):
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    signature = request.headers.get('X-Hub-Signature-256', '')
+    if not validate_signature(request.data, signature, os.environ['WEBHOOK_SECRET']):
+        abort(401)
+
+    event = request.get_json()
+    # handle event['action'] ...
+    return '', 200
+```
+
+</CodeGroup>
+
+<Warning>
+  Always use a **constant-time comparison** function (`crypto.timingSafeEqual` in Node.js, `hmac.compare_digest` in Python) when comparing signatures. Standard string equality (`===`, `==`) is vulnerable to timing attacks that can allow an attacker to forge a valid signature.
+</Warning>
+
+## Processing guidelines
+
+<Note>
+  Respond to all webhook requests with a **2xx status code within 10 seconds**. If your processing logic takes longer (for example, provisioning infrastructure or sending emails), respond immediately with 200 and process the event asynchronously using a job queue. GitHub will retry failed deliveries, so make all webhook handlers **idempotent** — processing the same event twice should produce the same result without side effects like duplicate accounts or double charges.
+</Note>
+
+GitHub retries webhook delivery with exponential backoff if your endpoint returns a non-2xx response or times out. You can view delivery history and manually redeliver events from your listing's webhook settings at [github.com/marketplace/manage](https://github.com/marketplace/manage).

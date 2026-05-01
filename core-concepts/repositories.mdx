@@ -1,0 +1,87 @@
+---
+title: "Repositories: storing and organizing your code"
+description: "Repositories are the fundamental unit of GitHub — learn about visibility, forking, cloning, and branches to organize your code and its history."
+---
+
+A repository (or "repo") is where GitHub stores your project's files along with their complete revision history. Every change you commit is recorded, so you can see what changed, when, and who made the change. Repositories can contain code, documentation, configuration files, or any other content — and they form the foundation for all collaboration on GitHub.
+
+## Creating a repository
+
+To create a new repository, click the **+** icon in the top-right navigation and select **New repository**, or go to [github.com/new](https://github.com/new).
+
+When creating a repository, you can configure:
+
+- **Repository name** — must be unique within your account or organization.
+- **Description** — optional, but shown on the repository homepage.
+- **Visibility** — public, private, or (on GitHub Enterprise) internal. See below for details.
+- **Initialize with a README** — creates a `README.md` and sets up the default branch. Recommended when starting a new project.
+- **.gitignore template** — pre-populates a `.gitignore` file for your language or framework, telling Git which files to exclude from version control.
+- **License** — adds a license file to clarify how others can use your code.
+
+## Repository visibility
+
+GitHub supports three visibility levels:
+
+| Visibility | Who can view |
+|---|---|
+| **Public** | Anyone on the internet, including users who are not signed in to GitHub. |
+| **Private** | Only you and collaborators you explicitly invite. |
+| **Internal** | Any authenticated member of your GitHub Enterprise organization. Not available on personal accounts. |
+
+You can change visibility at any time under **Settings > General** on the repository page.
+
+## Forking a repository
+
+Forking creates your own copy of another user's or organization's repository under your GitHub account. Forks are independent from the original — you can freely experiment, make changes, and commit without affecting the source. When you're ready to contribute your changes back, you open a pull request from your fork to the original repository.
+
+To fork a repository, click the **Fork** button on its GitHub page and choose where to create the fork.
+
+## Cloning a repository
+
+Cloning downloads a full copy of a repository to your local machine, including all files, branches, and commit history. You need to clone a repository before you can work on it locally.
+
+<Tabs>
+  <Tab title="HTTPS">
+    ```bash
+    git clone https://github.com/OWNER/REPO.git
+    ```
+
+    HTTPS cloning works everywhere and requires you to authenticate with your GitHub credentials or a personal access token when pushing changes.
+  </Tab>
+  <Tab title="SSH">
+    ```bash
+    git clone git@github.com:OWNER/REPO.git
+    ```
+
+    SSH cloning uses an SSH key pair for authentication. You need to [add an SSH key to your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) before using this method.
+  </Tab>
+  <Tab title="GitHub CLI">
+    ```bash
+    gh repo clone OWNER/REPO
+    ```
+
+    The GitHub CLI (`gh`) must be installed and authenticated. Run `gh auth login` if you haven't set it up yet.
+  </Tab>
+</Tabs>
+
+## Working with branches
+
+A branch is an independent line of development within a repository. By default, GitHub creates a branch called `main` (or `master` in older repositories) when you initialize a repository. You create additional branches to isolate new features, bug fixes, or experiments from the default branch until they're ready to merge.
+
+To create and switch to a new branch locally:
+
+```bash
+git checkout -b my-feature
+```
+
+Push the branch to GitHub:
+
+```bash
+git push -u origin my-feature
+```
+
+Once your work is complete, open a pull request to merge the branch back into the default branch. GitHub deletes the branch automatically after the pull request is merged if you enable that option in repository settings.
+
+<Note>
+  You can update a repository's description, website URL, and topics from the repository homepage by clicking the gear icon next to **About**. Topics make your repository easier to discover and appear in GitHub search and explore pages.
+</Note>

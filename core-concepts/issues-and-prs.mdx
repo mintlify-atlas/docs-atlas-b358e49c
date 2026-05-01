@@ -1,0 +1,106 @@
+---
+title: "Issues and pull requests: track work and review code"
+description: "Use issues to track bugs, features, and tasks, and pull requests to propose, review, and merge code changes with your team on GitHub."
+---
+
+Issues and pull requests are the core tools for collaboration on GitHub. Issues give you a structured way to track work — whether that's a bug to fix, a feature to build, or a task to complete. Pull requests let you propose code changes, gather feedback through review, and merge those changes into your codebase. Together, they create a clear, documented history of why decisions were made and how the project evolved.
+
+## Issues
+
+An issue is a unit of work or discussion tied to a repository. Teams use issues to:
+
+- **Track bugs** — report unexpected behavior with steps to reproduce.
+- **Propose features** — describe new functionality and gather feedback before writing code.
+- **Assign tasks** — break larger projects into individual work items.
+
+Issues support Markdown formatting, file attachments, @mentions, and task lists (`- [ ] item`). You can organize them using:
+
+- **Labels** — color-coded tags like `bug`, `enhancement`, or `documentation` to categorize and filter issues.
+- **Assignees** — team members responsible for resolving the issue.
+- **Milestones** — group issues by release or time period to track progress toward a goal.
+
+### Creating an issue
+
+1. Navigate to the **Issues** tab in a repository.
+2. Click **New issue**.
+3. If the repository uses issue templates, select the appropriate template.
+4. Enter a clear, descriptive **title**.
+5. Use the description field to provide context, steps to reproduce, expected behavior, or acceptance criteria. The description supports full Markdown.
+6. Add **labels**, an **assignee**, and a **milestone** using the right sidebar.
+7. Click **Submit new issue**.
+
+Here is an example issue template in Markdown format:
+
+```markdown
+## Description
+
+A clear description of the bug or feature request.
+
+## Steps to reproduce (for bugs)
+
+1. Go to '...'
+2. Click on '...'
+3. See error
+
+## Expected behavior
+
+What you expected to happen.
+
+## Actual behavior
+
+What actually happened.
+
+## Environment
+
+- OS: [e.g. macOS 14]
+- Browser: [e.g. Chrome 124]
+- Version: [e.g. 2.1.0]
+```
+
+## Pull requests
+
+A pull request (PR) is a request to merge a set of commits from one branch into another. Pull requests let your team:
+
+- Review proposed changes before they reach the default branch.
+- Leave inline comments on specific lines of code.
+- Approve changes or request revisions.
+- Discuss the implementation in a dedicated conversation thread.
+
+### Creating a pull request
+
+1. Push your feature branch to GitHub:
+   ```bash
+   git push -u origin my-feature
+   ```
+2. GitHub displays a **Compare & pull request** banner at the top of the repository page. Click it, or go to the **Pull requests** tab and click **New pull request**.
+3. Select the base branch (the branch you want to merge into) and the compare branch (your feature branch).
+4. Add a descriptive title and a detailed description explaining what the PR does and why.
+5. Assign **reviewers**, **labels**, a **milestone**, and an **assignee** using the right sidebar.
+6. Click **Create pull request**.
+
+### Reviewing a pull request
+
+When you're asked to review a pull request:
+
+1. Open the PR and go to the **Files changed** tab to see a diff of every changed file.
+2. Click the **+** icon next to any line to add an inline comment.
+3. When you're done reviewing, click **Review changes** and select one of:
+   - **Comment** — submit feedback without formally approving or rejecting.
+   - **Approve** — indicate the changes are ready to merge.
+   - **Request changes** — block the merge until the author addresses your feedback.
+4. Once the PR has the required approvals, anyone with write access can merge it. GitHub offers three merge strategies:
+   - **Create a merge commit** — preserves the full branch history.
+   - **Squash and merge** — combines all commits into one before merging.
+   - **Rebase and merge** — replays commits onto the base branch with no merge commit.
+
+<AccordionGroup>
+  <Accordion title="What's the difference between an issue and a pull request?">
+    An issue tracks a piece of work or a problem — it's a discussion and planning tool. A pull request proposes actual code changes to address that work. Issues don't contain code diffs; pull requests do.
+
+    You can link the two: reference an issue in a pull request description using a keyword like `Closes #42`. When the pull request is merged, GitHub automatically closes the linked issue.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  Use GitHub's closing keywords in your pull request description to automatically close linked issues when the PR is merged. For example, writing `Closes #123` will close issue 123 on merge. Other supported keywords include `Fixes #123` and `Resolves #123`.
+</Tip>

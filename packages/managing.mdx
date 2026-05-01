@@ -1,0 +1,101 @@
+---
+title: "Manage packages and visibility in GitHub Packages"
+description: "View, download, delete, and configure visibility and access permissions for packages hosted in GitHub Packages from your profile or organization page."
+---
+
+After publishing packages to GitHub Packages, you can manage them from your profile, your organization's packages page, or directly from a repository. Management tasks include viewing package details, controlling who can access a package, adjusting visibility, and deleting packages or specific versions.
+
+## Viewing packages
+
+Packages are accessible from several places on GitHub:
+
+- **Personal packages:** Go to `github.com/USERNAME` and select the **Packages** tab.
+- **Organization packages:** Go to `github.com/ORG` and select the **Packages** tab.
+- **Repository packages:** On a repository page, look for the **Packages** section in the right sidebar.
+
+Each package page shows published versions, download statistics, installation instructions, and links to the linked repository (if one is connected).
+
+## Installing a package
+
+Before installing a private package, configure your package manager to authenticate with GitHub Packages. Then use your package manager's standard install command, pointing at GitHub's registry.
+
+For example, to install a scoped npm package:
+
+```bash
+npm install @OWNER/PACKAGE_NAME
+```
+
+For other ecosystems, see [Publishing packages](/packages/publishing) for the corresponding registry URLs and authentication configuration — the same setup applies to consuming packages.
+
+## Deleting a package or version
+
+<Warning>
+  Deleting a package version is permanent and cannot be undone. Other projects that depend on the deleted version will break. Consider deprecating a version instead of deleting it when possible.
+</Warning>
+
+**To delete a specific version:**
+
+<Steps>
+  <Step title="Open the package page">
+    Navigate to the package from your profile or organization's Packages tab.
+  </Step>
+  <Step title="Select the version">
+    Click the version number you want to delete.
+  </Step>
+  <Step title="Delete the version">
+    Scroll to the bottom of the version page and click **Delete version**. Confirm the deletion in the dialog.
+  </Step>
+</Steps>
+
+**To delete an entire package:**
+
+Go to the package page, select **Package settings**, scroll to the danger zone, and click **Delete this package**. You must type the package name to confirm.
+
+<Note>
+  You need at least admin access to a package to delete it. For packages linked to a repository, repository admins have admin access to the package by default.
+</Note>
+
+## Managing package visibility
+
+By default, packages inherit the visibility of the repository they are linked to. You can change this for Container Registry packages independently of any repository.
+
+| Package type | Visibility control |
+|---|---|
+| npm, Maven, Gradle, NuGet, RubyGems | Inherits from linked repository |
+| Container Registry (`ghcr.io`) | Configurable independently |
+
+To change package visibility:
+
+1. Go to the package page.
+2. Select **Package settings**.
+3. Under **Danger zone**, click **Change visibility**.
+4. Choose **Public** or **Private** and confirm.
+
+## Access control
+
+For Container Registry packages, you can grant access to specific repositories or individual users without changing the package's overall visibility.
+
+<AccordionGroup>
+  <Accordion title="Grant repository access (for Actions workflows)">
+    Go to **Package settings > Manage access > Add repository**. Select the repository and choose the **Read**, **Write**, or **Admin** role. This lets workflows in that repository push or pull the image.
+  </Accordion>
+  <Accordion title="Grant user access">
+    Go to **Package settings > Manage access > Invite collaborator**. Enter the GitHub username and choose a role. The user will receive an invitation.
+  </Accordion>
+  <Accordion title="Connect a package to a repository">
+    Go to **Package settings > Connect a repository** and select a repository. This links the package to the repository's README, issues, and contributes to its repository graph, but does not automatically change visibility or access.
+  </Accordion>
+</AccordionGroup>
+
+## Retention and billing
+
+<CardGroup cols={2}>
+  <Card title="Public packages" icon="globe">
+    Free unlimited storage and data transfer. No billing impact.
+  </Card>
+  <Card title="Private packages" icon="lock">
+    Storage counts against your account's GitHub Packages storage quota. Outbound data transfer outside of GitHub Actions also counts against your bandwidth quota.
+  </Card>
+</CardGroup>
+
+Data transfer between GitHub Actions and GitHub Packages on the same hosted runner is always free, regardless of package visibility. Charges apply when packages are downloaded by external consumers or transferred off the GitHub network.

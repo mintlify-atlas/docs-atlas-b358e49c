@@ -1,0 +1,70 @@
+---
+title: "Create group assignments in GitHub Classroom"
+description: "Create collaborative group assignments in GitHub Classroom, define reusable teams, and manage shared repositories for student team projects."
+---
+
+Group assignments let students collaborate in shared repositories, mirroring real-world team development workflows. When a student accepts a group assignment, they either create a new team or join a team their classmate already formed. Each team shares a single repository for the duration of the assignment.
+
+<Steps>
+  <Step title="Open the new assignment form">
+    In your classroom, click **New assignment**.
+  </Step>
+
+  <Step title="Set the assignment title">
+    Enter a title. Repository names follow the pattern `assignment-title-team-name` — for example, `project-2-the-octocats`.
+  </Step>
+
+  <Step title="Set an optional deadline">
+    Choose a deadline date and time. Late submissions are flagged in the submission view after the deadline passes.
+  </Step>
+
+  <Step title="Select group assignment">
+    Under **Individual or group assignment**, select **Group assignment**.
+  </Step>
+
+  <Step title="Define teams">
+    Name the team set, set the maximum number of members per team, and optionally set the maximum number of teams. The team set name identifies this collection of teams — you can reuse it across assignments.
+  </Step>
+
+  <Step title="Choose repository visibility">
+    Select **Private** (recommended) so teams cannot view each other's repositories, or **Public** if visibility is acceptable.
+  </Step>
+
+  <Step title="Add a template repository (optional)">
+    Select a template repository to pre-populate each team's repository with starter code.
+  </Step>
+
+  <Step title="Configure an online IDE (optional)">
+    Select **Repl.it** to let teams code together in a browser with multiplayer support. See the [online IDE integration guide](/education/online-ide-integration) for details.
+  </Step>
+
+  <Step title="Enable autograding (optional)">
+    Add automated tests that run on every push to the team repository. See the [autograding guide](/education/autograding) for configuration details.
+  </Step>
+
+  <Step title="Enable a feedback pull request (optional)">
+    Turn on **Enable feedback pull requests** to create a pull request in each team repository for inline code review.
+  </Step>
+
+  <Step title="Create the assignment">
+    Click **Create assignment** and share the invitation link with your students.
+  </Step>
+</Steps>
+
+## How team formation works
+
+When the first student from a group clicks the invitation link, they create a named team. Subsequent students can join that team or create their own. Once a team reaches its maximum member count, it no longer appears in the join list.
+
+Teams are created as secret GitHub Teams within your linked organization. You can view and manage them from the organization's **Teams** page.
+
+## Reuse teams across assignments
+
+If you name two assignments with the same team set name, students are placed into their existing teams automatically. This is useful when you want consistent groups across multiple assignments in a course.
+
+## Monitor team submissions
+
+Open the assignment and click the **Teams** tab to see all active teams, their repository links, last push time, and autograding results.
+
+<Note>
+  Repl.it supports multiplayer mode for real-time collaborative editing in group assignments. MakeCode Arcade does not support multiplayer — for group work with MakeCode Arcade, students should use Git branching and pull requests.
+</Note>

@@ -1,0 +1,94 @@
+---
+title: "GitHub Container Registry: host Docker images on GitHub"
+description: "Push, pull, and manage Docker and OCI container images using GitHub Container Registry at ghcr.io with fine-grained, repository-independent access control."
+---
+
+GitHub Container Registry (`ghcr.io`) hosts Docker and OCI container images with granular access control that is separate from repository permissions. Unlike the older GitHub Packages Docker support, Container Registry lets you make images public or private independently of any linked repository, and supports organization-level access policies.
+
+## Authentication
+
+Before pushing or pulling private images, you need to authenticate with `ghcr.io`.
+
+<Steps>
+  <Step title="Create a personal access token">
+    Go to **Settings > Developer settings > Personal access tokens** and create a classic token with the `read:packages`, `write:packages`, and `delete:packages` scopes. Store it in an environment variable such as `CR_PAT`.
+  </Step>
+  <Step title="Log in to the registry">
+    ```bash
+    echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+    ```
+    Replace `USERNAME` with your GitHub username.
+  </Step>
+</Steps>
+
+## Pushing an image
+
+Build your image with a `ghcr.io` tag, then push it:
+
+```bash
+docker build -t ghcr.io/OWNER/IMAGE_NAME:TAG .
+docker push ghcr.io/OWNER/IMAGE_NAME:TAG
+```
+
+Replace `OWNER` with your GitHub username or organization name, `IMAGE_NAME` with the name of your image, and `TAG` with a version tag such as `latest` or `v1.0.0`.
+
+## Pulling an image
+
+```bash
+docker pull ghcr.io/OWNER/IMAGE_NAME:TAG
+```
+
+Public images can be pulled without authentication. Private images require you to be logged in first.
+
+## Using `GITHUB_TOKEN` in a workflow
+
+In GitHub Actions, you can authenticate with the registry using the automatically provided `GITHUB_TOKEN`, eliminating the need to store a personal access token as a secret.
+
+```yaml
+- name: Log in to Container Registry
+  uses: docker/login-action@v2
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+
+- name: Build and push
+  uses: docker/build-push-action@v3
+  with:
+    push: true
+    tags: ghcr.io/${{ github.repository }}:latest
+```
+
+<Note>
+  For `GITHUB_TOKEN` to have permission to push packages, set `packages: write` in your workflow's `permissions` block. See the [GitHub Actions permissions documentation](https://docs.github.com/en/actions/security-guides/automatic-token-authentication#permissions-for-the-github_token) for details.
+</Note>
+
+## Linking a container image to a repository
+
+You can connect a container image to a GitHub repository so that the repository's README, license, and issue tracker appear on the package page. Add the `org.opencontainers.image.source` label to your Dockerfile:
+
+```dockerfile
+LABEL org.opencontainers.image.source=https://github.com/OWNER/REPO
+```
+
+Alternatively, link an image after the fact by going to the package page and selecting **Package settings > Connect a repository**.
+
+## Managing access
+
+Container Registry images support granular access control independently of repository permissions.
+
+<AccordionGroup>
+  <Accordion title="Grant or revoke access for repositories or users">
+    Go to the package page, then select **Package settings > Manage access**. From there you can add repositories (for Actions workflows) or individual users with `read`, `write`, or `admin` roles.
+  </Accordion>
+  <Accordion title="Make a package public">
+    Go to the package page, then select **Package settings > Change visibility > Public**. Public images can be pulled by anyone without authentication.
+  </Accordion>
+  <Accordion title="Set organization-level access policies">
+    Organization owners can configure default access policies for all packages in the organization under **Organization settings > Packages**. You can choose whether repositories have access to organization packages by default.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Making a package public cannot be automatically undone. Anyone on the internet will be able to pull the image once visibility is set to public.
+</Warning>

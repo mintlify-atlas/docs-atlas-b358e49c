@@ -1,0 +1,66 @@
+---
+title: "Integrate online IDEs with GitHub Classroom assignments"
+description: "Configure Repl.it or MakeCode Arcade as the online IDE for GitHub Classroom assignments so students can start coding in a browser without any local setup."
+---
+
+Configuring an online IDE for an assignment lets students open and edit their code entirely in a browser. There is nothing to install or clone — students click the invitation link, accept the assignment, and start coding immediately.
+
+## Supported IDEs
+
+<CardGroup cols={2}>
+  <Card title="Repl.it" icon="code">
+    Supports dozens of programming languages. Includes multiplayer mode for real-time collaborative editing, making it suitable for both individual and group assignments.
+  </Card>
+  <Card title="Microsoft MakeCode Arcade" icon="gamepad">
+    Block-based and JavaScript editor designed for retro game development. Best suited for introductory courses and individual assignments.
+  </Card>
+</CardGroup>
+
+## Set up an online IDE for an assignment
+
+<Steps>
+  <Step title="Open the assignment form">
+    When creating or editing an assignment, scroll to the **Add a supported editor** section.
+  </Step>
+
+  <Step title="Select an IDE">
+    Choose **Repl.it** or **MakeCode Arcade** from the dropdown.
+  </Step>
+
+  <Step title="Authorize the OAuth app (first time only)">
+    If this is the first time you are using this IDE with your organization, GitHub will prompt you to authorize the IDE's OAuth app. This allows the IDE to read and write to repositories in your organization on behalf of students.
+  </Step>
+
+  <Step title="Complete assignment creation">
+    Finish filling out the assignment form and click **Create assignment**. The IDE button is automatically added to the README of every student repository.
+  </Step>
+</Steps>
+
+## What students experience
+
+When a student accepts the assignment, their repository README contains a prominent button — **Open in Repl.it** or **Open in MakeCode Arcade**. The first time a student clicks the button, they must sign into the IDE using their GitHub credentials to grant the IDE access to their repository. After authorization, the IDE opens with the assignment code pre-loaded and ready to edit.
+
+## Pushing changes back to GitHub
+
+<Tabs>
+  <Tab title="Repl.it">
+    1. In the left sidebar, click the **version control** icon (the branching arrows).
+    2. Review changed files.
+    3. Enter a commit message and click **Commit & push**.
+  </Tab>
+  <Tab title="MakeCode Arcade">
+    1. Click the **GitHub icon** at the bottom of the screen.
+    2. Review the diff and enter a commit description.
+    3. Click **Commit and push changes**.
+  </Tab>
+</Tabs>
+
+## View a student's IDE session (instructor)
+
+1. Open the assignment in GitHub Classroom.
+2. Click the student's repository link.
+3. Click **View IDE** to open the student's code in the IDE directly.
+
+<Note>
+  MakeCode Arcade does not support multiplayer mode. For group assignments using MakeCode Arcade, students should coordinate using Git branches and pull requests within their shared repository.
+</Note>

@@ -1,0 +1,105 @@
+---
+title: "Publish a GitHub Action to GitHub Marketplace"
+description: "Release a GitHub Action to the Marketplace with a versioned release tag, action.yml metadata requirements, and semantic versioning best practices."
+---
+
+Publishing your action to the GitHub Marketplace makes it discoverable by millions of GitHub users who can add it to their workflows with a single `uses:` line. The Marketplace listing is generated from your `action.yml` metadata and the release you create on GitHub, so getting the metadata right before you publish is important.
+
+## Prerequisites
+
+Before you can publish, your action must meet these requirements:
+
+- The action repository must be **public**
+- `action.yml` must be in the **root** of the repository
+- The `name` field in `action.yml` must be unique across the GitHub Marketplace—GitHub will warn you during the release flow if the name is already taken
+
+## Configure action.yml for the Marketplace
+
+In addition to the `inputs`, `outputs`, and `runs` fields required for the action to work, you should add a `branding` block. Branding controls the icon and color shown on your Marketplace listing.
+
+```yaml
+name: 'My Awesome Action'
+description: 'Does something amazing'
+branding:
+  icon: 'activity'
+  color: 'blue'
+inputs:
+  example-input:
+    description: 'An example input'
+    required: false
+    default: 'default-value'
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+```
+
+The `icon` value must be one of the [Feather icon names](https://feathericons.com/) supported by GitHub (for example `activity`, `alert-circle`, `box`, `check`, `code`, `download`, `globe`, `heart`, `star`, `zap`). The `color` value must be one of: `white`, `yellow`, `blue`, `green`, `orange`, `red`, `purple`, or `gray-dark`.
+
+## Publish a release
+
+<Steps>
+  <Step title="Navigate to your repository">
+    Go to the main page of your action's repository on GitHub.
+  </Step>
+  <Step title="Draft a new release">
+    On the right side of the repository page, click **Releases**, then click **Draft a release**. If no releases exist yet, click **Create a new release**.
+  </Step>
+  <Step title="Opt in to Marketplace publishing">
+    At the top of the release form, check the box labeled **Publish this Action to GitHub Marketplace**. GitHub validates your `action.yml` at this point and displays any errors that need to be fixed before you can proceed.
+  </Step>
+  <Step title="Review listing details">
+    Confirm the name, description, icon, and category shown in the preview. If anything looks wrong, update `action.yml` and push the changes before continuing.
+  </Step>
+  <Step title="Accept the Marketplace terms">
+    Read and agree to the GitHub Marketplace Developer Agreement. You only need to do this once per account.
+  </Step>
+  <Step title="Create a semantic version tag">
+    In the **Choose a tag** field, type a new tag that follows [Semantic Versioning](https://semver.org/)—for example `v1.0.0`. GitHub creates the tag when the release is published.
+
+    Use the format `vMAJOR.MINOR.PATCH`:
+    - Increment `MAJOR` for breaking changes
+    - Increment `MINOR` for new backward-compatible features
+    - Increment `PATCH` for backward-compatible bug fixes
+  </Step>
+  <Step title="Publish the release">
+    Add release notes describing what changed, then click **Publish release**. Your action will be live on the Marketplace within a few minutes.
+  </Step>
+</Steps>
+
+## Using a published action
+
+Once published, users can reference your action in their workflows using:
+
+```yaml
+- uses: OWNER/ACTION-REPO-NAME@v1
+```
+
+Replace `OWNER` with your GitHub username or organization, and `ACTION-REPO-NAME` with the name of the repository containing the action.
+
+## Versioning best practices
+
+Users pin to a version tag to get reproducible workflows. Follow these conventions so you don't break their pipelines when you release updates.
+
+<Tabs>
+  <Tab title="Recommended approach">
+    Maintain a floating major-version tag (e.g., `v1`) that always points to the latest stable patch release within that major version. This lets users get bug fixes automatically without needing to update their workflow files.
+
+    After releasing `v1.2.3`, move the `v1` tag:
+
+    ```bash
+    git tag -fa v1 -m "Update v1 tag to v1.2.3"
+    git push origin v1 --force
+    ```
+  </Tab>
+  <Tab title="Pinning to a full SHA">
+    Some users prefer maximum stability and pin to a full commit SHA instead of a tag. Your release notes should include the SHA for users who want this level of control.
+
+    ```yaml
+    - uses: OWNER/ACTION-REPO-NAME@a1b2c3d4e5f6...
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+Actions on the Marketplace are not verified by GitHub by default. The **Verified creator** badge is awarded separately and requires meeting GitHub's security and quality standards, including two-factor authentication and adherence to the Marketplace developer policies. Contact GitHub directly if you want to pursue verification.
+</Note>

@@ -1,0 +1,78 @@
+---
+title: "GitHub Discussions: community conversations in your repo"
+description: "Use GitHub Discussions for open-ended community conversations, Q&A, announcements, and ideas — separate from the issue tracker and pull request workflow."
+---
+
+GitHub Discussions is a collaborative communication space built into your repository. Unlike issues, which are tied to specific pieces of work, Discussions are designed for open-ended conversations — asking questions, sharing ideas, making announcements, or gathering community feedback. They keep these conversations organized and searchable within the repository, without cluttering the issue tracker.
+
+## Discussion categories and formats
+
+Discussions are organized into categories, and each category uses one of two formats:
+
+- **Open-ended** — for general conversation, announcements, ideas, and show-and-tell. All replies are equal; there is no marked answer.
+- **Q&A** — for questions that have a correct or accepted answer. The discussion author (or a maintainer) can mark one reply as the answer, making it easy for others to find the solution.
+
+GitHub creates default categories when you enable Discussions:
+
+| Category | Format | Purpose |
+|---|---|---|
+| **General** | Open-ended | Anything that doesn't fit elsewhere |
+| **Ideas** | Open-ended | Feature requests and suggestions |
+| **Q&A** | Q&A | Technical questions with answers |
+| **Show and tell** | Open-ended | Share projects or work built with or related to the repo |
+| **Announcements** | Open-ended | Updates from maintainers (write access required to post) |
+
+Repository maintainers can add, rename, reorder, or delete categories under **Settings > Discussions**.
+
+## Creating a discussion
+
+1. Navigate to the **Discussions** tab in a repository. If you don't see it, a maintainer needs to enable Discussions under **Settings > General**.
+2. Click **New discussion**.
+3. Select the category that best fits your post.
+4. Enter a **title** and write your post in the body field — Markdown is fully supported, including code blocks, images, and task lists.
+5. Click **Start discussion**.
+
+## Participating in discussions
+
+Anyone with read access to a repository can participate in Discussions:
+
+- **Comment** — add a reply to the main discussion thread.
+- **Reply to a comment** — nest a reply directly under a specific comment to keep related responses together.
+- **React** — use emoji reactions (👍 👎 😄 🎉 😕 ❤️ 🚀 👀) to respond without adding a comment.
+- **Mark an answer** — in Q&A-format discussions, the discussion author and repository maintainers can click **Mark as answer** on any comment to highlight it as the accepted solution. The answer is pinned to the top of the thread and the discussion is marked as answered.
+
+## Pinning discussions
+
+Maintainers can pin up to four discussions at the top of the Discussions tab. Pinned discussions are ideal for announcements, community guidelines, or frequently asked questions that you want every visitor to see.
+
+To pin a discussion, open it, click the **Pin discussion** button in the right sidebar, and choose the pin format (normal or globally pinned).
+
+## Converting issues to discussions
+
+If a conversation in your issue tracker turns out to be more of a general question or community discussion than a concrete task, you can convert the issue to a discussion:
+
+1. Open the issue.
+2. In the right sidebar, click **Convert to discussion**.
+3. Select the target category.
+4. Click **I understand, convert this issue to a discussion**.
+
+The original issue URL redirects to the new discussion, and the issue is closed and locked. All existing comments are preserved.
+
+<AccordionGroup>
+  <Accordion title="What's the difference between Discussions and Issues?">
+    **Issues** are for tracking concrete work: bugs to fix, features to build, tasks to complete. They have a clear open/closed lifecycle and integrate with pull requests, milestones, and project boards.
+
+    **Discussions** are for conversations that don't have a clear resolution or aren't directly tied to code changes — community questions, brainstorming, feedback, and announcements. They're intentionally separate so the issue tracker stays focused on actionable work.
+
+    If a discussion evolves into a concrete task, you can create an issue from it using the **Create issue from discussion** option in the sidebar.
+  </Accordion>
+</AccordionGroup>
+
+<CardGroup cols={2}>
+  <Card title="Managing categories" icon="folder" href="/discussions/managing-categories">
+    Add, rename, and reorder discussion categories to match your community's needs.
+  </Card>
+  <Card title="Moderating discussions" icon="shield" href="/discussions/moderating">
+    Lock conversations, report abuse, block users, and keep your community healthy.
+  </Card>
+</CardGroup>

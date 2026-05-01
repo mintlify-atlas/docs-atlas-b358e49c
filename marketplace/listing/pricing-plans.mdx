@@ -1,0 +1,87 @@
+---
+title: "Set pricing plans for your GitHub Marketplace listing"
+description: "Create free, flat-rate, and per-unit pricing plans for your GitHub Marketplace listing, with monthly and annual billing options and optional 14-day free trials."
+---
+
+Pricing plans define what customers pay for your app and what features or capacity they get in return. You can offer a single free plan, a single paid tier, or a combination of plans to support different customer segments. Plans are configured inside your draft or published listing at [github.com/marketplace/manage](https://github.com/marketplace/manage).
+
+## Types of pricing plans
+
+<CardGroup cols={3}>
+  <Card title="Free" icon="gift">
+    No charge to the customer. Your app must still handle `purchased` and `cancelled` webhook events for free plan subscribers — you need to know who has installed and who has uninstalled.
+  </Card>
+  <Card title="Flat-rate" icon="tag">
+    A fixed monthly or annual fee regardless of usage (for example, $10/month or $96/year). Best for apps where value doesn't scale with the number of users or repositories.
+  </Card>
+  <Card title="Per-unit" icon="users">
+    A price per unit you define — users, seats, repositories, or any other measurable quantity. The customer selects how many units they need at purchase time.
+  </Card>
+</CardGroup>
+
+## Free trials
+
+You can offer a **14-day free trial** on any flat-rate or per-unit plan. Free trials let customers evaluate your app before committing to a paid subscription.
+
+Key things to know about free trials:
+
+- A customer can only use one free trial per app, ever — they cannot start a second trial after the first expires.
+- When the trial ends, GitHub automatically converts the customer to the paid plan. Your app receives a `marketplace_purchase` webhook with `action: changed`.
+- `marketplace_purchase.on_free_trial` is `true` during the trial period; `marketplace_purchase.free_trial_ends_on` gives you the expiration date.
+- If a customer cancels during the trial, GitHub sends a `cancelled` event and the customer is not charged.
+
+<Tip>
+  Display the remaining trial days prominently in your app's UI so customers know when their trial ends. This reduces churn and surprises at conversion.
+</Tip>
+
+## Create a pricing plan
+
+<Steps>
+  <Step title="Open the Plans and pricing section">
+    In your listing editor at [github.com/marketplace/manage](https://github.com/marketplace/manage), click **Plans and pricing** in the left sidebar.
+  </Step>
+  <Step title="Click New draft plan">
+    Click the **New draft plan** button to open the plan creation form.
+  </Step>
+  <Step title="Fill out the plan details">
+    Complete the following fields:
+
+    - **Plan name** — a short, descriptive name (e.g., "Starter", "Pro", "Enterprise")
+    - **Pricing model** — Free, Flat-rate, or Per-unit
+    - **Price** — for paid plans, enter a monthly price and an annual price (must be the same as or less than 12× the monthly price to offer a discount)
+    - **Unit name** — for per-unit plans, the name of the unit (e.g., "user", "seat", "repository")
+    - **Available for** — choose whether the plan is available to personal accounts, organization accounts, or both
+    - **Short description** — one sentence describing who this plan is for
+    - **Bullets** — up to four bullet points highlighting what's included in this plan
+  </Step>
+  <Step title="Enable free trial (optional)">
+    Toggle on **Free trial** if you want to offer a 14-day trial for this plan. This option is available for flat-rate and per-unit plans only.
+  </Step>
+  <Step title="Save the plan">
+    Click **Save** to add the plan to your listing. The plan is saved in draft state and won't be visible to customers until you publish it.
+  </Step>
+</Steps>
+
+## Publishing plans
+
+Draft plans are invisible to customers. To make a plan available for purchase, publish it from the Plans and pricing section of your listing editor.
+
+- You can have up to **10 published plans** on a single listing.
+- Published plans are immediately available to customers.
+- You can publish and unpublish plans independently of your overall listing status.
+
+<Warning>
+  Once you publish a paid plan, you **cannot edit it**. If you need to change the price, unit name, or description of a published paid plan, you must remove the plan and create a new one. Customers already subscribed to the removed plan will continue on their existing terms until they change plans.
+</Warning>
+
+## Adding paid plans to a previously free app
+
+<Note>
+  If your app was previously listed as free-only and you want to add paid plans, you must re-request verification. GitHub needs to review your billing webhook integration before paid plans can go live. See [Submitting your listing](/marketplace/listing/submitting-for-publication) for details.
+</Note>
+
+## Restrictions on mixed pricing
+
+<Warning>
+  You cannot offer a free pricing plan on Marketplace for an app that you also sell through a paid service outside of Marketplace. If your app has both a Marketplace listing and an external paid offering, all paid functionality must be handled through Marketplace.
+</Warning>

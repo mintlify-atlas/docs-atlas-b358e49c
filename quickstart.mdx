@@ -1,81 +1,66 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with GitHub: your first repository"
+description: "Create a GitHub account, make your first repository, and push your first commit to start collaborating on code in just a few minutes."
 ---
 
-## Get started in three steps
+GitHub is a platform for hosting and collaborating on code using Git. Whether you're working alone or with a team, you'll start by creating a repository — a place where your project's files and their full revision history live. This guide walks you through everything from signing up to opening your first pull request.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Create your GitHub account">
+    Go to [github.com](https://github.com) and click **Sign up**. Enter your email address, create a password, and choose a username. GitHub will send a verification email — confirm it to activate your account.
+  </Step>
 
-### Step 1: Set up your local environment
+  <Step title="Create a new repository">
+    Once signed in, click the **+** icon in the top-right corner of any GitHub page and select **New repository**.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Fill in the repository details:
 
-### Step 2: Deploy your changes
+    - **Repository name** — choose a short, descriptive name (e.g., `my-project`).
+    - **Visibility** — select **Public** if you want anyone to view it, or **Private** to restrict access to invited collaborators.
+    - Check **Add a README file** to initialize the repository with a README, which also creates the default branch automatically.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    Click **Create repository** when you're ready.
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Clone the repository to your local machine">
+    Cloning downloads a full copy of the repository so you can work on it locally. Open a terminal and run:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    git clone https://github.com/USERNAME/REPO.git
+    ```
 
-### Step 3: Go live
+    Replace `USERNAME` with your GitHub username and `REPO` with your repository name. This creates a new directory containing your repository files.
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Make changes and push to GitHub">
+    Navigate into the cloned directory, make your changes, then stage, commit, and push them:
 
-## Next steps
+    ```bash
+    cd REPO
+    git add .
+    git commit -m "describe your changes"
+    git push
+    ```
 
-Now that you have your docs running, explore these key features:
+    Your changes are now on GitHub and visible in the repository.
+  </Step>
 
-<CardGroup cols={2}>
+  <Step title="Open a pull request">
+    When you want to propose changes for review — whether from a new branch or a fork — you open a pull request. On your repository page, GitHub will show a **Compare & pull request** button after a recent push. Add a title and description, assign reviewers if needed, and click **Create pull request**.
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+    Collaborators can then review, comment, and merge your changes into the default branch.
+  </Step>
+</Steps>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  If you prefer not to use the command line, [GitHub Desktop](https://desktop.github.com) provides a graphical interface for cloning repositories, committing changes, and opening pull requests. The [GitHub CLI](https://cli.github.com) (`gh`) lets you manage repositories, issues, and pull requests entirely from your terminal.
 </Note>
+
+<CardGroup cols={2}>
+  <Card title="GitHub Actions" icon="play" href="/actions/introduction">
+    Automate your build, test, and deployment workflows directly from your repository.
+  </Card>
+  <Card title="Explore Marketplace" icon="store" href="/marketplace/about">
+    Discover apps and actions built by the community to extend your GitHub workflow.
+  </Card>
+</CardGroup>

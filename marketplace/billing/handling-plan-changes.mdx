@@ -1,0 +1,102 @@
+---
+title: "Handle Marketplace plan upgrades and downgrades"
+description: "Process marketplace_purchase webhooks for plan upgrades, downgrades, billing cycle changes, and free trial conversions to keep your app's plan state in sync."
+---
+
+Customers can change their plan at any time from their GitHub Marketplace subscription settings. Every change — whether an upgrade, a downgrade, a billing cycle switch, or a free trial conversion — triggers a `marketplace_purchase` webhook event. Your app must respond to these events to keep each customer's access level in sync with what they've paid for.
+
+## Plan upgrades
+
+An upgrade happens when a customer moves to a higher-priced or higher-capacity plan.
+
+**When it takes effect:** immediately at the time of the change.
+
+**What GitHub does:**
+- Charges the customer a prorated amount for the remainder of the current billing period
+- Sends a `marketplace_purchase` webhook with `action: changed`
+
+**What your app should do:**
+1. Read `marketplace_purchase.plan.id` from the webhook payload to identify the new plan
+2. Update the customer's plan in your database immediately
+3. Provision the new plan's features right away — don't wait until the next billing cycle
+
+```json
+{
+  "action": "changed",
+  "effective_date": "2021-06-15T00:00:00+00:00",
+  "marketplace_purchase": {
+    "billing_cycle": "monthly",
+    "on_free_trial": false,
+    "plan": {
+      "id": 512,
+      "name": "Pro",
+      "monthly_price_in_cents": 2500
+    }
+  }
+}
+```
+
+## Plan downgrades
+
+A downgrade happens when a customer moves to a lower-priced or lower-capacity plan, or switches from yearly to monthly billing.
+
+**When it takes effect:** at the end of the current billing period.
+
+**What GitHub does:**
+1. Sends a `marketplace_purchase` webhook with `action: pending_change` immediately when the customer requests the downgrade
+2. At the end of the billing period, sends a `marketplace_purchase` webhook with `action: changed` to confirm the downgrade took effect
+
+**What your app should do:**
+1. On `pending_change`: read `effective_date` and store the scheduled downgrade date; continue providing the current plan's features
+2. On `changed` (at `effective_date`): update the customer's plan and restrict access to the lower tier
+
+```json
+{
+  "action": "pending_change",
+  "effective_date": "2021-07-01T00:00:00+00:00",
+  "marketplace_purchase": {
+    "billing_cycle": "monthly",
+    "plan": {
+      "id": 435,
+      "name": "Starter",
+      "monthly_price_in_cents": 1000
+    }
+  }
+}
+```
+
+## Cancellation pending changes
+
+Cancellations behave like downgrades — they're scheduled for end of period, not immediate. See [Billing customers](/marketplace/billing/billing-customers) for the full cancellation flow. The key difference is that on cancellation, the subsequent event will be `action: cancelled` rather than `action: changed`.
+
+If a customer cancels a pending downgrade before it takes effect, GitHub sends `action: pending_change_cancelled`. Restore the original plan state in your database and continue providing the original plan's features.
+
+## Free trial to paid conversion
+
+When a free trial expires, GitHub automatically converts the customer to the paid plan they trialed. The conversion triggers a `marketplace_purchase` webhook:
+
+**What the webhook looks like:**
+- `action: changed`
+- `marketplace_purchase.on_free_trial: false`
+- `marketplace_purchase.free_trial_ends_on: null`
+
+**What your app should do:**
+1. Confirm `on_free_trial` is `false`
+2. Verify the plan ID matches the expected paid plan
+3. Update your database to reflect the active paid subscription
+4. Continue providing the same features — the customer's access level doesn't change at trial expiry
+
+<Tip>
+  Because the feature set doesn't change at trial conversion (the customer was already on the full plan), the main action is updating your billing records and any trial-period UI messaging you displayed.
+</Tip>
+
+## Synchronizing plan state
+
+Webhooks are the primary mechanism for receiving plan change notifications, but they can occasionally be delayed or missed. Use both webhooks and the Marketplace REST API together for accurate plan state:
+
+- **`effective_date` scheduling**: store the `effective_date` from `pending_change` events and use it to schedule a job that switches the customer to the new plan at the right time, even if a follow-up webhook is delayed.
+- **Periodic reconciliation**: periodically call `GET /marketplace_listing/plans/{plan_id}/accounts` to get a current list of all accounts on each plan directly from GitHub. Compare this against your database and correct any discrepancies.
+
+<Warning>
+  Do not rely solely on webhooks to maintain plan state. Always reconcile against the Marketplace REST API on a regular schedule. A missed or failed webhook delivery that is never corrected can result in customers having access to features they're no longer paying for, or being incorrectly denied access to features they are paying for.
+</Warning>

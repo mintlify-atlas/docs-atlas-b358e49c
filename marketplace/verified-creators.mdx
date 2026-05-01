@@ -1,0 +1,81 @@
+---
+title: "Verified creators on GitHub Marketplace"
+description: "Verified creators are GitHub organizations vetted for identity, security, and billing readiness, earning a green badge on all their Marketplace app listings."
+---
+
+Verified creators are organizations that GitHub has reviewed and confirmed meet a set of identity, security, and technical standards. When a customer sees a green verified badge on a Marketplace listing, it means the publishing organization has passed GitHub's verification process — not just that the app itself has been inspected. Only verified creators can publish paid pricing plans, so verification is a prerequisite for monetizing your Marketplace app.
+
+## What the verified badge means
+
+A green checkmark badge appears next to the organization name on every app that organization publishes to Marketplace. The badge signals to customers that:
+
+- GitHub has confirmed the organization's identity
+- The organization operates with strong account security practices
+- The app's billing and webhook integration has been validated
+- The organization is authorized to collect payment through GitHub Marketplace
+
+<Note>
+  The verified creator badge is granted at the **organization level**, not per app. All apps published by a verified organization automatically display the green badge.
+</Note>
+
+## What verification checks
+
+GitHub evaluates four areas when reviewing a verification request:
+
+<AccordionGroup>
+  <Accordion title="Accurate profile information">
+    Your organization's GitHub profile must have a display name, a description, and contact information that accurately represent your company or project. Placeholder or incomplete profiles will not pass review.
+  </Accordion>
+  <Accordion title="Two-factor authentication">
+    Two-factor authentication (2FA) must be enabled and enforced for your entire organization. Every member of the organization must have 2FA active on their personal GitHub account.
+  </Accordion>
+  <Accordion title="Verified domain">
+    Your organization must have at least one verified domain on its GitHub profile. Verifying a domain proves ownership and ties your organization to a real, identifiable entity on the internet.
+  </Accordion>
+  <Accordion title="Purchase webhook handling">
+    Your app must correctly handle `marketplace_purchase` webhook events. GitHub reviews whether your webhook endpoint responds properly to new purchases, cancellations, upgrades, and downgrades before granting verification.
+  </Accordion>
+</AccordionGroup>
+
+## How to start the verification process
+
+You start verification by submitting your listing for publication and selecting the verified path. From your draft listing at [github.com/marketplace/manage](https://github.com/marketplace/manage), click **Request** on the listing overview page to begin the review. An onboarding expert from GitHub will contact you with next steps.
+
+Before submitting, make sure you have:
+
+1. Integrated all Marketplace billing webhook events into your app
+2. Met all listing requirements (see [Requirements](/marketplace/requirements))
+3. Transferred your app to an organization account (see below)
+
+## Org-based vs. per-app verification
+
+<Note>
+  GitHub's current verification system grants the verified badge at the **organization level**. An older per-app verification system previously issued badges on individual app listings. If you see documentation referring to app-level verification badges, it describes the legacy system. All new verifications use the organization-based model.
+</Note>
+
+The organization-based model means a single verification review covers all apps you publish under that organization, now and in the future.
+
+## Transferring your app to an organization
+
+Individual user accounts cannot become verified creators. Your app must be owned by a GitHub organization before you can request verification.
+
+To transfer ownership:
+
+<Steps>
+  <Step title="Create an organization">
+    If you don't already have one, go to [github.com](https://github.com) and select **+** > **New organization** from the top navigation.
+  </Step>
+  <Step title="Transfer a GitHub App">
+    Go to **Settings** > **Developer settings** > **GitHub Apps** > your app > **Advanced** > **Transfer ownership**. Enter the organization name and confirm.
+  </Step>
+  <Step title="Transfer an OAuth App">
+    Go to **Settings** > **Developer settings** > **OAuth Apps** > your app > **Transfer ownership**. Enter the organization name and confirm.
+  </Step>
+  <Step title="Submit the listing">
+    Return to [github.com/marketplace/manage](https://github.com/marketplace/manage), select your listing, and click **Request** to start verification.
+  </Step>
+</Steps>
+
+<Warning>
+  Transferring an app to an organization is irreversible without the organization owner's approval. Make sure you have admin access to the destination organization before initiating the transfer.
+</Warning>

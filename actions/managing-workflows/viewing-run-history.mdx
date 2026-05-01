@@ -1,0 +1,65 @@
+---
+title: "View workflow run history in GitHub Actions"
+description: "Navigate the Actions tab to see workflow run history, filter runs by branch, event, or status, and open individual run details and step-by-step logs."
+---
+
+Every time a workflow is triggered, GitHub records a workflow run and stores its logs, timing information, and results. The Actions tab in your repository is the central place to browse this history, diagnose failures, re-run jobs, and cancel runs that are still in progress.
+
+## View runs and job logs
+
+<Steps>
+  <Step title="Navigate to your repository">
+    Open your repository on GitHub.com.
+  </Step>
+  <Step title="Open the Actions tab">
+    Click the **Actions** tab near the top of the repository page. The page lists all recent workflow runs across all workflows in the repository, with the most recent run at the top.
+  </Step>
+  <Step title="Select a workflow">
+    In the left sidebar, click the name of the workflow you want to inspect. The run list filters to show only runs for that workflow. You can also click **All workflows** to return to the full list.
+  </Step>
+  <Step title="Open a run">
+    In the list of workflow runs, click the run name (which matches the commit message or the manual trigger label) to open the run summary page. The page shows the [visualization graph](/actions/managing-workflows/visualization-graph) at the top and a **Jobs** section below it.
+  </Step>
+  <Step title="View job logs">
+    Under **Jobs** in the sidebar, or by clicking a job node in the visualization graph, open a specific job. The log view displays each step in the job with its command, output, and duration. Click any step to expand or collapse it.
+  </Step>
+</Steps>
+
+## Filter workflow runs
+
+Use the search and filter controls above the run list to narrow down the results.
+
+| Filter | How to use it |
+|--------|---------------|
+| Branch | Type `branch:main` in the search bar, or use the **Branch** dropdown |
+| Event | Use the **Event** dropdown to filter by `push`, `pull_request`, `schedule`, `workflow_dispatch`, etc. |
+| Status | Use the **Status** dropdown to show only `Success`, `Failure`, `Cancelled`, or `In progress` runs |
+| Actor | Type `actor:USERNAME` in the search bar to see runs triggered by a specific user |
+
+You can combine filters—for example, filtering to `branch:main` with `Status: Failure` shows only failed runs on the main branch.
+
+## Re-run a workflow
+
+If a run failed due to a transient error (network blip, flaky test, rate limit), you can re-run it without pushing a new commit.
+
+1. Open the workflow run page.
+2. In the top-right corner, click **Re-run jobs**.
+3. Choose **Re-run all jobs** to restart the entire workflow, or **Re-run failed jobs** to run only the jobs that did not succeed.
+
+<Tip>
+Re-running failed jobs only is faster and uses fewer runner minutes. It's the right choice when you know earlier jobs succeeded and only one job needs to be retried.
+</Tip>
+
+## Cancel an in-progress run
+
+If you push a fix and no longer need an older run to finish, you can cancel it to free up runner capacity.
+
+1. Open the workflow run page for the in-progress run (runs show a yellow spinner icon in the run list).
+2. In the top-right corner, click **Cancel workflow**.
+3. Confirm the cancellation in the prompt that appears.
+
+Any jobs that are already running will receive a cancellation signal and stop within a few seconds. Jobs that haven't started yet are skipped immediately.
+
+<Note>
+Workflow run logs and artifacts are retained for **90 days** by default on GitHub Free and GitHub Pro plans. After that, logs are automatically deleted and can no longer be retrieved. Enterprise plans allow administrators to configure a longer or shorter retention period. You can also manually delete logs for a specific run at any time—see [Search, download, and delete GitHub Actions logs](/actions/managing-workflows/using-workflow-logs).
+</Note>

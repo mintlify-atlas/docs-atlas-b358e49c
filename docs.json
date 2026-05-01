@@ -1,126 +1,153 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "GitHub Documentation",
+  "theme": "maple",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0969DA",
+    "light": "#dbeafe",
+    "dark": "#0d1117"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/Sfedfcv/redesigned-pancake"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/Sfedfcv/redesigned-pancake"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Get Started",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Introduction",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/components",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "Agent ready",
-            "pages": [
-              "agent-ready/prompt",
-              "agent-ready/visibility",
-              "agent-ready/contextual",
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "core-concepts/repositories",
+              "core-concepts/issues-and-prs",
+              "core-concepts/discussions"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "GitHub Actions",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Overview",
             "pages": [
-              "api-reference/introduction"
+              "actions/introduction",
+              "actions/quickstart"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Creating Actions",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "actions/creating-actions/docker-container-action",
+              "actions/creating-actions/javascript-action",
+              "actions/creating-actions/publishing-to-marketplace"
+            ]
+          },
+          {
+            "group": "Managing Workflows",
+            "pages": [
+              "actions/managing-workflows/viewing-run-history",
+              "actions/managing-workflows/using-workflow-logs",
+              "actions/managing-workflows/visualization-graph",
+              "actions/managing-workflows/storing-artifacts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Marketplace & Apps",
+        "groups": [
+          {
+            "group": "GitHub Marketplace",
+            "pages": [
+              "marketplace/about",
+              "marketplace/verified-creators",
+              "marketplace/requirements",
+              "marketplace/security-best-practices"
+            ]
+          },
+          {
+            "group": "Listing Your App",
+            "pages": [
+              "marketplace/listing/drafting",
+              "marketplace/listing/pricing-plans",
+              "marketplace/listing/submitting-for-publication"
+            ]
+          },
+          {
+            "group": "Billing & Customers",
+            "pages": [
+              "marketplace/billing/billing-customers",
+              "marketplace/billing/handling-purchases",
+              "marketplace/billing/handling-plan-changes",
+              "marketplace/billing/webhook-events"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Education & Discussions",
+        "groups": [
+          {
+            "group": "GitHub Classroom",
+            "pages": [
+              "education/quickstart",
+              "education/manage-classrooms",
+              "education/individual-assignments",
+              "education/group-assignments",
+              "education/autograding",
+              "education/online-ide-integration"
+            ]
+          },
+          {
+            "group": "GitHub Discussions",
+            "pages": [
+              "discussions/about",
+              "discussions/participating",
+              "discussions/managing-categories",
+              "discussions/moderating"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Packages & Sponsors",
+        "groups": [
+          {
+            "group": "GitHub Packages",
+            "pages": [
+              "packages/about",
+              "packages/container-registry",
+              "packages/publishing",
+              "packages/managing"
+            ]
+          },
+          {
+            "group": "GitHub Sponsors",
+            "pages": [
+              "sponsors/about",
+              "sponsors/setting-up",
+              "sponsors/managing-sponsorships",
+              "sponsors/billing"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

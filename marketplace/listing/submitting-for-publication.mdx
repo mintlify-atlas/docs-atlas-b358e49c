@@ -1,0 +1,83 @@
+---
+title: "Submit your GitHub Marketplace listing for publication"
+description: "Request Marketplace listing publication via the verified or unverified path, transfer your app to an organization, and complete verification prerequisites."
+---
+
+When your listing is ready and all the details are in place, you submit it for publication from the listing overview page. There are two publication paths: submitting without verification (free plans only) and submitting for a verified listing (required for paid plans). Choosing the right path depends on whether you want to charge customers for your app.
+
+## Two publication paths
+
+<Tabs>
+  <Tab title="Without verification (free only)">
+    Click **Publish without verification** on your listing overview page to publish immediately. Your listing goes live on Marketplace with a grey unverified badge. You can only offer free pricing plans on an unverified listing.
+
+    This button is **disabled** if your listing has any published paid plans. Remove all paid plans before publishing without verification.
+  </Tab>
+  <Tab title="With verification (paid plans allowed)">
+    Click **Request** on your listing overview page to start the verified creator process. GitHub reviews your identity, security posture, and billing integration. Once approved, your listing goes live with a green verified badge and you can offer paid pricing plans.
+
+    This path requires more preparation but is the only way to monetize your Marketplace app.
+  </Tab>
+</Tabs>
+
+## Prerequisites for verification
+
+Before you click **Request**, complete all of the following:
+
+<AccordionGroup>
+  <Accordion title="Integrate Marketplace billing webhooks">
+    Your app must handle all five `marketplace_purchase` webhook event actions: `purchased`, `changed`, `pending_change`, `pending_change_cancelled`, and `cancelled`. GitHub tests this during review. See [Webhook events reference](/marketplace/billing/webhook-events) for the full payload structure and [Handling purchases](/marketplace/billing/handling-purchases) for implementation guidance.
+  </Accordion>
+  <Accordion title="Meet all listing requirements">
+    Review every requirement in [Requirements for listing an app](/marketplace/requirements). This includes installation minimums (100 for GitHub Apps, 200 for OAuth Apps), two-factor authentication on your organization, and a verified domain.
+  </Accordion>
+  <Accordion title="Transfer your app to an organization account">
+    Individual user accounts cannot be verified creators. Your app must be owned by an organization before you can request verification. See the steps below for how to transfer ownership.
+  </Accordion>
+</AccordionGroup>
+
+## Transfer your app to an organization
+
+<Note>
+  This step is required for all verified listings. Unverified (free-only) listings can be owned by individual user accounts.
+</Note>
+
+<Steps>
+  <Step title="Create an organization">
+    If you don't already have a GitHub organization, go to [github.com](https://github.com), click **+** in the top navigation bar, and select **New organization**. Choose a plan (the free plan is sufficient) and follow the setup steps.
+  </Step>
+  <Step title="Transfer a GitHub App">
+    1. Go to **Settings** > **Developer settings** > **GitHub Apps**
+    2. Click your app's name
+    3. In the left sidebar, click **Advanced**
+    4. Under **Transfer ownership**, enter the name of your organization and click **Transfer**
+  </Step>
+  <Step title="Transfer an OAuth App">
+    1. Go to **Settings** > **Developer settings** > **OAuth Apps**
+    2. Click your app's name
+    3. Scroll to the **Transfer ownership** section
+    4. Enter the name of your organization and click **Transfer**
+  </Step>
+  <Step title="Return to your listing">
+    Go to [github.com/marketplace/manage](https://github.com/marketplace/manage), select your listing, and confirm it now shows the organization as the owner.
+  </Step>
+  <Step title="Submit for verification">
+    On the listing overview page, click **Request**. Fill in any additional information the submission form asks for, then submit.
+  </Step>
+</Steps>
+
+## After submitting
+
+Once you click **Request**, a GitHub onboarding expert will reach out to you by email with next steps. The review process typically covers:
+
+- Confirming your organization meets identity and security requirements
+- Testing your webhook endpoint against all `marketplace_purchase` event actions
+- Reviewing your listing description, screenshots, and pricing plans
+
+<Tip>
+  You can continue editing your draft listing while it's under review. If GitHub requests changes, you can update your listing and re-submit without starting over.
+</Tip>
+
+<Note>
+  The verification process is open to organizations only. Apps owned by individual user accounts cannot be verified creators and cannot offer paid plans on Marketplace.
+</Note>

@@ -1,0 +1,87 @@
+---
+title: "Workflow visualization graph in GitHub Actions"
+description: "Read the real-time workflow visualization graph that shows job dependencies, run status, and progress for every workflow run in GitHub Actions."
+---
+
+The workflow visualization graph gives you an at-a-glance view of every job in a workflow run, the dependencies between them, and the current status of each job. Instead of reading a flat list of jobs, you can see the execution shape—which jobs run in parallel, which jobs wait for others, and exactly where a failure occurred.
+
+The visualization graph is available for all repositories on GitHub Free, GitHub Pro, GitHub Team, and GitHub Enterprise Cloud, as well as GitHub Enterprise Server 3.1 and later.
+
+<Note>
+The visualization graph was released as a beta feature in GitHub Enterprise Server 3.1. If you're on an older version of GitHub Enterprise Server, the graph may not be available.
+</Note>
+
+## Open the visualization graph
+
+<Steps>
+  <Step title="Go to the Actions tab">
+    Navigate to your repository on GitHub and click the **Actions** tab.
+  </Step>
+  <Step title="Select a workflow">
+    In the left sidebar, click the workflow you want to inspect. To see all workflows, click **All workflows**.
+  </Step>
+  <Step title="Open a workflow run">
+    Click a workflow run from the list. The run summary page opens.
+  </Step>
+  <Step title="View the graph">
+    The visualization graph appears at the top of the run summary page. Each job is represented as a node (box). Lines between nodes indicate job dependencies defined by `needs:`.
+  </Step>
+  <Step title="Navigate to a job's logs">
+    Click any job node in the graph to jump directly to that job's step-by-step log output.
+  </Step>
+</Steps>
+
+## Reading the graph
+
+Each job node displays the job name and a status icon that updates in real time while the run is in progress.
+
+| Icon | Status | Meaning |
+|------|--------|---------|
+| Gray circle | Queued | Job is waiting for a runner |
+| Yellow spinner | In progress | Job is currently running |
+| Green checkmark | Success | Job completed without errors |
+| Red X | Failure | Job failed (one or more steps returned a non-zero exit code) |
+| Gray dash | Skipped | Job did not run, typically because a dependency failed |
+| Gray X | Cancelled | Job was cancelled before it could finish |
+
+Lines between nodes flow left to right. A job on the right side of a line will not start until the job on the left side completes successfully (unless you use `if: always()` or similar conditions).
+
+## Parallel and sequential jobs
+
+The structure of your `jobs` block determines the shape of the graph.
+
+- **Jobs without `needs:`** start at the same time and run in parallel. In the graph, they appear as separate nodes at the same horizontal level with no connecting lines.
+- **Jobs with `needs: [job-a]`** wait for `job-a` to complete before starting. They appear to the right of their dependency, connected by a line.
+
+The following workflow produces a graph with two parallel jobs (`lint` and `test`) followed by one sequential job (`deploy`) that depends on both:
+
+```yaml
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Lint
+        run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Test
+        run: npm test
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy
+        run: npm run deploy
+```
+
+In the graph, `lint` and `test` appear side by side on the left. `deploy` appears on the right, with lines coming in from both `lint` and `test`. If either `lint` or `test` fails, `deploy` is skipped and shown with a gray dash icon.
+
+<Tip>
+Use the visualization graph during development to verify that your `needs:` relationships produce the execution order you intended. A common mistake is forgetting a `needs:` entry, which causes jobs to run in parallel when they should be sequential.
+</Tip>

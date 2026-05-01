@@ -1,0 +1,164 @@
+{
+  "projectType": "saas",
+  "projectName": "GitHub Documentation",
+  "projectDescription": "The official documentation site for GitHub's platform, covering Actions, Marketplace, Classroom, Discussions, Packages, Sponsors, and developer APIs.",
+  "theme": "maple",
+  "primaryColor": "#0969DA",
+  "lightColor": "#dbeafe",
+  "darkColor": "#0d1117",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Get Started",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core-concepts/repositories",
+              "core-concepts/issues-and-prs",
+              "core-concepts/discussions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "GitHub Actions",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "actions/introduction",
+              "actions/quickstart"
+            ]
+          },
+          {
+            "group": "Creating Actions",
+            "pages": [
+              "actions/creating-actions/docker-container-action",
+              "actions/creating-actions/javascript-action",
+              "actions/creating-actions/publishing-to-marketplace"
+            ]
+          },
+          {
+            "group": "Managing Workflows",
+            "pages": [
+              "actions/managing-workflows/viewing-run-history",
+              "actions/managing-workflows/using-workflow-logs",
+              "actions/managing-workflows/visualization-graph",
+              "actions/managing-workflows/storing-artifacts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Marketplace & Apps",
+        "groups": [
+          {
+            "group": "GitHub Marketplace",
+            "pages": [
+              "marketplace/about",
+              "marketplace/verified-creators",
+              "marketplace/requirements",
+              "marketplace/security-best-practices"
+            ]
+          },
+          {
+            "group": "Listing Your App",
+            "pages": [
+              "marketplace/listing/drafting",
+              "marketplace/listing/pricing-plans",
+              "marketplace/listing/submitting-for-publication"
+            ]
+          },
+          {
+            "group": "Billing & Customers",
+            "pages": [
+              "marketplace/billing/billing-customers",
+              "marketplace/billing/handling-purchases",
+              "marketplace/billing/handling-plan-changes",
+              "marketplace/billing/webhook-events"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Education & Discussions",
+        "groups": [
+          {
+            "group": "GitHub Classroom",
+            "pages": [
+              "education/quickstart",
+              "education/manage-classrooms",
+              "education/individual-assignments",
+              "education/group-assignments",
+              "education/autograding",
+              "education/online-ide-integration"
+            ]
+          },
+          {
+            "group": "GitHub Discussions",
+            "pages": [
+              "discussions/about",
+              "discussions/participating",
+              "discussions/managing-categories",
+              "discussions/moderating"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Packages & Sponsors",
+        "groups": [
+          {
+            "group": "GitHub Packages",
+            "pages": [
+              "packages/about",
+              "packages/container-registry",
+              "packages/publishing",
+              "packages/managing"
+            ]
+          },
+          {
+            "group": "GitHub Sponsors",
+            "pages": [
+              "sponsors/about",
+              "sponsors/setting-up",
+              "sponsors/managing-sponsorships",
+              "sponsors/billing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "GitHub Actions CI/CD workflow automation",
+    "GitHub Marketplace for app discovery and distribution",
+    "GitHub Classroom for educational assignment management",
+    "GitHub Discussions for community communication",
+    "GitHub Packages container and package registry",
+    "GitHub Sponsors for open source funding",
+    "Workflow visualization graph for run monitoring",
+    "Autograding for automated assignment testing",
+    "LTI-compatible LMS integration for classrooms",
+    "Verified creator badges for trusted Marketplace apps"
+  ],
+  "publicApiSurface": [
+    "GET /marketplace_listing/plans — List Marketplace pricing plans",
+    "POST /marketplace_listing/accounts — Handle new purchases",
+    "marketplace_purchase webhook event — Purchase/cancel/change notifications",
+    "GitHub Actions workflow YAML syntax",
+    "GitHub REST API — repositories, issues, pull requests, actions",
+    "GitHub GraphQL API",
+    "LTI 1.0/1.1 — Learning Tools Interoperability for Classroom",
+    "GitHub Apps OAuth flow",
+    "GitHub Container Registry API"
+  ]
+}

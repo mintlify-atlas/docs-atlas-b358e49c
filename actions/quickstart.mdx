@@ -1,0 +1,123 @@
+---
+title: "GitHub Actions quickstart: your first workflow"
+description: "Create a simple CI workflow that runs on every push, and get familiar with YAML workflow syntax and the Actions tab in your GitHub repository."
+---
+
+The fastest way to learn GitHub Actions is to write a workflow, push it, and watch it run. This guide walks you through creating a "Hello World" workflow from scratch. By the end, you'll have a working workflow file in your repository and know how to find its output in the Actions tab.
+
+## Prerequisites
+
+You need a GitHub repository where you have write access. The repository can be public or private.
+
+## Create your first workflow
+
+<Steps>
+  <Step title="Create the workflows directory">
+    In your repository, create the directory `.github/workflows/`. GitHub only looks for workflow files in this exact location.
+
+    You can create the directory directly on GitHub.com by clicking **Add file** > **Create new file** and typing `.github/workflows/hello-world.yml` in the filename field—GitHub will create the intermediate directories for you.
+
+    If you prefer to work locally, create the directory with your terminal:
+
+    ```bash
+    mkdir -p .github/workflows
+    ```
+  </Step>
+  <Step title="Add a workflow file">
+    Create a file named `hello-world.yml` inside `.github/workflows/` with the following content:
+
+    ```yaml
+    name: Hello World
+    on: [push]
+    jobs:
+      hello:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v3
+          - name: Say hello
+            run: echo "Hello, World!"
+    ```
+
+    This workflow:
+    - Runs on every push to any branch (`on: [push]`)
+    - Defines one job named `hello` that runs on an Ubuntu runner
+    - Checks out your repository code with the `actions/checkout` action
+    - Prints "Hello, World!" to the log
+  </Step>
+  <Step title="Commit and push the file">
+    Save and commit the file. If you're working locally, push to your remote repository:
+
+    ```bash
+    git add .github/workflows/hello-world.yml
+    git commit -m "Add Hello World workflow"
+    git push
+    ```
+
+    The push event immediately triggers the workflow.
+  </Step>
+  <Step title="Open the Actions tab">
+    Navigate to your repository on GitHub and click the **Actions** tab near the top of the page. You'll see a list of workflow runs. The most recent run—triggered by your push—should appear at the top with a yellow spinner (in progress) or a green checkmark (completed).
+  </Step>
+  <Step title="Open the workflow run">
+    Click the name of the latest run (it will match your commit message) to open the run summary page. You'll see a visualization graph showing the `hello` job.
+  </Step>
+  <Step title="Inspect job logs">
+    Click the **hello** job node in the graph or in the **Jobs** sidebar. The log view opens and shows each step with its output. Expand the **Say hello** step to see:
+
+    ```
+    Hello, World!
+    ```
+
+    Each step is collapsible and shows its duration, making it easy to identify slow steps in longer workflows.
+  </Step>
+</Steps>
+
+<Note>
+The visualization graph at the top of the run page shows all jobs and the dependency lines between them. For this workflow there's only one job, but as your workflows grow the graph becomes a helpful map of what ran, in what order, and whether each job succeeded. See [Workflow visualization graph](/actions/managing-workflows/visualization-graph) for details.
+</Note>
+
+## Trigger a workflow manually
+
+By default the workflow above only runs on `push`. You can add the `workflow_dispatch` event to also allow manual runs from the Actions tab—useful during development when you don't want to push a commit just to test a change.
+
+<CodeGroup>
+
+```yaml with manual trigger
+name: Hello World
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Say hello
+        run: echo "Hello, World!"
+```
+
+```yaml push only (original)
+name: Hello World
+on: [push]
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Say hello
+        run: echo "Hello, World!"
+```
+
+</CodeGroup>
+
+<Tip>
+After adding `workflow_dispatch`, go to the **Actions** tab, select the **Hello World** workflow in the left sidebar, and click the **Run workflow** button that appears on the right side of the page.
+</Tip>
+
+## Next steps
+
+Now that you have a working workflow, you can:
+
+- Add more steps to install dependencies and run tests
+- Create custom actions to encapsulate reusable logic—see [Create a Docker container action](/actions/creating-actions/docker-container-action) or [Create a JavaScript action](/actions/creating-actions/javascript-action)
+- Learn how to read and search detailed logs in [Using workflow logs](/actions/managing-workflows/using-workflow-logs)

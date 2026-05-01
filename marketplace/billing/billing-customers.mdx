@@ -1,0 +1,87 @@
+---
+title: "Billing customers for your GitHub Marketplace app"
+description: "GitHub handles payment collection for Marketplace apps. Understand billing cycles, required app UI elements, and how upgrades and cancellations take effect."
+---
+
+When you sell an app through GitHub Marketplace, GitHub acts as the merchant of record: customers pay GitHub using the payment method on their GitHub account, and GitHub remits the collected revenue to you. Your responsibility is not to handle payments — it's to respond to webhook events and maintain accurate plan state so your app always reflects what the customer has paid for.
+
+## How billing works
+
+The payment flow is entirely managed by GitHub:
+
+1. A customer selects a plan on your Marketplace listing and completes checkout using their GitHub billing settings.
+2. GitHub charges the customer's credit card or applies their GitHub balance.
+3. GitHub sends a `marketplace_purchase` webhook to your app confirming the transaction.
+4. GitHub remits your share of the revenue to you on a monthly basis.
+
+You never handle raw payment data. Your app interacts with billing solely through webhook events and the Marketplace REST API.
+
+## Billing cycles
+
+Customers choose their billing cycle — **monthly** or **yearly** — at the time of purchase. The chosen cycle is reflected in the `marketplace_purchase` webhook payload:
+
+- `billing_cycle` — `"monthly"` or `"yearly"`
+- `effective_date` — the ISO 8601 timestamp when the current billing period started (or when a scheduled plan change takes effect)
+- `next_billing_date` — the date of the next charge (included in some event payloads)
+
+Yearly subscribers pay upfront for 12 months. If they downgrade or cancel, they retain access until the end of the paid year.
+
+## What your app's UI must provide
+
+Customers manage their GitHub Marketplace subscriptions from GitHub, but your app's own UI should make plan information accessible and actionable:
+
+<AccordionGroup>
+  <Accordion title="Show the current plan">
+    Display which Marketplace plan the customer is on in a visible location — for example, in your app's billing page, account settings, or profile section. Include the plan name, billing cycle, and next renewal date.
+  </Accordion>
+  <Accordion title="Separate personal and organization account management">
+    A single user may have your app installed on their personal account and on one or more organizations. Each installation has its own plan and billing state. Your UI must allow the customer to view and modify each installation independently.
+  </Accordion>
+  <Accordion title="Provide a path to modify or cancel">
+    Link customers to their GitHub Marketplace subscription page where they can upgrade, downgrade, or cancel. You do not need to build a custom cancellation flow — GitHub handles it — but your app should surface the link clearly so customers don't feel trapped.
+  </Accordion>
+</AccordionGroup>
+
+## Plan transitions
+
+### Upgrades
+
+Upgrades take effect **immediately**. When a customer upgrades to a higher-tier plan:
+
+- GitHub charges a prorated amount for the remainder of the current billing period.
+- GitHub sends a `marketplace_purchase` webhook with `action: changed`.
+- Your app should provision the new plan's features immediately upon receiving the webhook.
+
+### Downgrades
+
+Downgrades take effect at the **end of the current billing period**. When a customer downgrades:
+
+- GitHub sends a `marketplace_purchase` webhook with `action: pending_change`, containing the scheduled effective date.
+- The customer retains their current plan's features until `effective_date`.
+- At `effective_date`, GitHub sends a `marketplace_purchase` webhook with `action: changed` to confirm the downgrade.
+
+### Cancellations
+
+Cancellations also take effect at the **end of the current billing period**:
+
+- GitHub sends a `marketplace_purchase` webhook with `action: pending_change` (for cancellation, the new plan is absent or the `unit_count` is 0).
+- At the end of the period, GitHub sends `action: cancelled`.
+- You must allow the customer continued access to their current plan until the cancellation takes effect.
+- Notify the customer when their cancellation is confirmed, and again when it takes effect.
+
+<Note>
+  Customers who cancel can upgrade again from GitHub Marketplace to reactivate their subscription. When they do, you'll receive a new `purchased` webhook event.
+</Note>
+
+## Using `effective_date`
+
+The `effective_date` field in the webhook payload tells you exactly when a plan change takes or took effect. Use it to:
+
+- Schedule feature provisioning or de-provisioning for future-dated changes (downgrades and cancellations)
+- Reconcile your local plan state against what GitHub reports
+
+For critical reconciliation, combine `effective_date` with the **List accounts for a plan** REST API endpoint (`GET /marketplace_listing/plans/{plan_id}/accounts`). This endpoint returns the current state of all customer accounts on a given plan directly from GitHub, so you can detect any discrepancies between your database and GitHub's billing records.
+
+<Note>
+  Your app does not need to handle payment processing, refunds, or chargebacks — GitHub manages all of that. Focus your billing logic on responding accurately to webhook events and keeping your plan state in sync with GitHub's records.
+</Note>

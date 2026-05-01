@@ -1,0 +1,71 @@
+---
+title: "Requirements for listing an app on GitHub Marketplace"
+description: "Apps on GitHub Marketplace must meet technical, brand, and billing requirements that vary depending on whether you're publishing a free or paid listing."
+---
+
+Before you can publish an app on GitHub Marketplace, it must satisfy a set of requirements. Some requirements apply to every listing regardless of pricing; others apply only when you plan to charge customers. Reviewing these requirements early in development will save you from having to refactor your integration after you've already built it.
+
+## Requirements for all listings
+
+Every app on Marketplace — free or paid — must meet these baseline requirements:
+
+- **Publicly available** — your app must not be in private beta, invite-only, or behind a waitlist when you submit it. Customers must be able to install and use it without requesting access.
+- **Accurate marketing materials** — your listing description, screenshots, and feature highlights must reflect what the app actually does. Misleading copy is grounds for rejection.
+- **User-facing documentation** — your listing must link to documentation that helps customers understand how to install, configure, and use the app.
+- **Valid contact information** — you must provide a support email address or support URL where customers can reach you.
+- **No forced redirects away from GitHub** — your app must not actively redirect users to leave GitHub as part of its core flow.
+- **Immediate OAuth flow on purchase** — when a customer completes a purchase, your app must immediately begin the OAuth authorization flow. Do not defer authentication.
+- **Webhook events for plan changes** — your app must have a webhook URL configured to receive `marketplace_purchase` events, including plan changes and cancellations.
+- **Installable on personal and organization accounts** — customers must be able to install your app on both individual GitHub accounts and organization accounts.
+
+## Brand and listing requirements
+
+Your listing's visual and written presentation must meet these standards:
+
+- **GitHub logo guidelines** — any use of GitHub's name, logos, or marks in your listing or app must comply with [GitHub's logo usage guidelines](https://github.com/logos).
+- **Required listing assets** — you must upload a square app logo, a feature card image (used on the Marketplace homepage and category pages), and at least one screenshot showing the app in use.
+- **Well-written descriptions** — listing names, taglines, and descriptions must be grammatically correct, free of spelling errors, and written in clear English. Descriptions must be written in Markdown.
+
+## Additional requirements for paid apps
+
+If you want to offer paid pricing plans, your app and organization must additionally satisfy:
+
+<AccordionGroup>
+  <Accordion title="Installation minimums">
+    - **GitHub Apps**: at least 100 installations before you can request verification for paid plans
+    - **OAuth Apps**: at least 200 users before you can request verification for paid plans
+
+    These thresholds demonstrate that your app has real-world adoption before GitHub approves paid monetization.
+  </Accordion>
+  <Accordion title="Marketplace webhook event handling">
+    Your app must correctly handle all five `marketplace_purchase` webhook event actions:
+
+    - `purchased` — new subscription or free trial started
+    - `changed` — plan upgrade, downgrade, or billing cycle change
+    - `cancelled` — subscription cancelled
+    - `pending_change` — downgrade or cancellation scheduled for end of billing period
+    - `pending_change_cancelled` — a pending change was cancelled before it took effect
+  </Accordion>
+  <Accordion title="Organization security requirements">
+    The organization that owns your app must have:
+
+    - A **verified domain** on its GitHub profile
+    - **Two-factor authentication** enforced for all organization members
+  </Accordion>
+  <Accordion title="Billing cycle support">
+    Paid apps must support both **monthly** and **annual** billing cycles. Customers must be able to choose either option when purchasing your app.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Paid apps must go through the verified creator process. Submit your listing and click **Request** to start verification. GitHub will review your billing integration, webhook handling, and organization security before approving paid plans. See [Verified creators](/marketplace/verified-creators) for details.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Security best practices" icon="shield" href="/marketplace/security-best-practices">
+    Review the security guidelines your app should follow to protect customer data and pass review.
+  </Card>
+  <Card title="Submitting your listing" icon="send" href="/marketplace/listing/submitting-for-publication">
+    Learn how to submit your draft listing for publication and what to expect from the review process.
+  </Card>
+</CardGroup>

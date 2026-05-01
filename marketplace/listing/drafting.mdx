@@ -1,0 +1,112 @@
+---
+title: "Draft a GitHub Marketplace listing for your app"
+description: "Create and edit a draft Marketplace listing for your GitHub App or OAuth App, including app description, screenshots, feature card image, and webhook URL."
+---
+
+A draft listing is your app's storefront on GitHub Marketplace before it's visible to the public. You can create and edit a draft at any time, and GitHub won't show it to customers until you explicitly publish it. Drafts let you build out your listing details, test your webhook integration, and iterate on your presentation without impacting real customers.
+
+<Note>
+  You must already have a GitHub App or OAuth App created under your account or organization before you can create a Marketplace listing. You can create apps at **Settings** > **Developer settings**.
+</Note>
+
+## Create a draft listing
+
+<Steps>
+  <Step title="Go to Marketplace manage">
+    Navigate to [github.com/marketplace/manage](https://github.com/marketplace/manage). This is the central dashboard for all your Marketplace listings.
+  </Step>
+  <Step title="Click New draft listing">
+    Click the **New draft listing** button in the top-right corner of the manage page.
+  </Step>
+  <Step title="Select your app">
+    GitHub will show you a list of GitHub Apps and OAuth Apps you own (or that are owned by organizations where you have admin access). Select the app you want to list.
+  </Step>
+  <Step title="Fill out listing details">
+    Complete the fields in the listing editor: name, tagline, category, description, screenshots, logo, and feature card image. See the section below for what each field requires.
+  </Step>
+  <Step title="Configure the webhook URL">
+    Enter the URL that GitHub will send `marketplace_purchase` event payloads to. See [Webhook events reference](/marketplace/billing/webhook-events) for payload details.
+  </Step>
+  <Step title="Set up pricing plans">
+    Add one or more pricing plans to your listing. See [Pricing plans](/marketplace/listing/pricing-plans) for step-by-step instructions on creating free, flat-rate, and per-unit plans.
+  </Step>
+  <Step title="Save your draft">
+    Click **Save draft**. Your listing is now saved and you can return to edit it at any time from [github.com/marketplace/manage](https://github.com/marketplace/manage).
+  </Step>
+</Steps>
+
+## Listing details
+
+<AccordionGroup>
+  <Accordion title="App name">
+    The name displayed on your listing page. It must match your app's registered name exactly — this field is pre-populated and cannot be changed from the listing editor. To change your app's name, update it in Developer Settings first.
+  </Accordion>
+  <Accordion title="Tagline">
+    A single sentence (under 80 characters) that describes what your app does. The tagline appears beneath your app name on category pages and search results. Keep it clear and specific — avoid generic phrases like "the best tool for developers."
+  </Accordion>
+  <Accordion title="Category">
+    Choose the category that best fits your app's primary use case. Categories include:
+
+    - Code quality
+    - Continuous integration
+    - Deployment
+    - IDEs
+    - Monitoring
+    - Project management
+    - Security
+    - Testing
+    - Utilities
+
+    An app can appear in one primary category and one secondary category.
+  </Accordion>
+  <Accordion title="Description">
+    The full listing description, written in Markdown. A strong description covers:
+
+    - **What the app does** — the problem it solves and the workflows it supports
+    - **Key features** — a bullet list of the most important capabilities
+    - **Setup instructions** — how to get started after installation
+    - **Requirements** — any prerequisites, such as a specific GitHub plan or external account
+
+    There is no enforced character limit, but concise descriptions that respect the reader's time perform better than marketing-heavy walls of text.
+  </Accordion>
+  <Accordion title="Screenshots">
+    Upload at least one screenshot of your app in use (required). Up to five screenshots are recommended. Screenshots must:
+
+    - Show actual app functionality, not mockups
+    - Be at least 1200 × 750 pixels
+    - Use PNG or JPEG format
+  </Accordion>
+  <Accordion title="Logo and feature card">
+    Upload a **square logo** (minimum 200 × 200 pixels) and a **feature card image** (1200 × 640 pixels). The feature card is used on the Marketplace homepage and category pages when your app is featured. Both images must follow [GitHub's logo usage guidelines](https://github.com/logos) if they include GitHub branding.
+  </Accordion>
+</AccordionGroup>
+
+## Configure the webhook
+
+Your webhook URL is where GitHub sends `marketplace_purchase` event payloads for every billing action — new purchases, upgrades, downgrades, cancellations, and free trial changes. Enter this URL in the **Webhook URL** field of your listing editor.
+
+The URL must:
+
+- Use HTTPS
+- Be publicly accessible (not localhost)
+- Return a 2xx HTTP status code within 10 seconds of receiving a payload
+
+<Tip>
+  While your listing is in draft state, you can use a tool like [ngrok](https://ngrok.com) or [smee.io](https://smee.io) to expose a local development server to the internet and test webhook delivery without deploying to production.
+</Tip>
+
+## Test before submitting
+
+Draft listings are only visible to you. Purchases made against a draft listing do not create real charges, which means you can test your end-to-end billing flow — purchase, upgrade, downgrade, cancellation — without affecting real customers or real payment methods.
+
+<Tip>
+  Use the draft state to fully test your webhook integration before submitting your listing. Confirm that your app responds correctly to every `marketplace_purchase` event action listed in [Webhook events reference](/marketplace/billing/webhook-events).
+</Tip>
+
+## Remove a listing
+
+If you need to remove your Marketplace listing — whether it's in draft or published — contact [GitHub Support](https://support.github.com). You cannot delete a listing directly from the manage page.
+
+<Note>
+  Removing a published listing cancels all active customer subscriptions. Notify your customers in advance before requesting removal of a live listing.
+</Note>

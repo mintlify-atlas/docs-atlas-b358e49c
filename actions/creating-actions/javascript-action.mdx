@@ -1,0 +1,128 @@
+---
+title: "Create a JavaScript action for GitHub Actions"
+description: "Build a JavaScript action with action.yml metadata and Node.js code using the @actions/core and @actions/github toolkit packages for GitHub Actions."
+---
+
+JavaScript actions run directly on the runner machine without launching a container, which makes them faster to start and compatible with Linux, Windows, and macOS runners. They use the official GitHub Actions toolkit—a set of npm packages that provide helpers for reading inputs, setting outputs, logging, and interacting with the GitHub API. If cross-platform support and startup speed matter, JavaScript actions are usually the better choice over Docker container actions.
+
+## Prerequisites
+
+- Node.js 16 or later installed locally
+- A GitHub repository to host the action
+
+## Build the action
+
+<Steps>
+  <Step title="Initialize a Node.js project">
+    Create a new directory for your action (or use an existing repository), then initialize a Node.js project:
+
+    ```bash
+    npm init -y
+    ```
+
+    This generates a `package.json` file. You'll commit this file along with your action code.
+  </Step>
+  <Step title="Install the Actions toolkit">
+    Install the two most commonly used toolkit packages:
+
+    ```bash
+    npm install @actions/core @actions/github
+    ```
+
+    - `@actions/core` — read inputs, set outputs, export environment variables, log messages, and mark the action as failed
+    - `@actions/github` — access a pre-authenticated Octokit REST client and the current workflow context (event payload, repository, SHA, etc.)
+  </Step>
+  <Step title="Create the action metadata file">
+    Create `action.yml` in the repository root:
+
+    ```yaml
+    name: 'Hello World'
+    description: 'Greet someone and record the time'
+    inputs:
+      who-to-greet:
+        description: 'Who to greet'
+        required: true
+        default: 'World'
+    outputs:
+      time:
+        description: 'The time we greeted you'
+    runs:
+      using: 'node16'
+      main: 'index.js'
+    ```
+
+    The `runs.using: 'node16'` key tells GitHub Actions to execute the file at `runs.main` with Node.js 16. Use `node20` if you prefer the newer LTS runtime.
+  </Step>
+  <Step title="Create the action entry point">
+    Create `index.js` in the repository root:
+
+    ```javascript
+    const core = require('@actions/core');
+    const github = require('@actions/github');
+
+    try {
+      const nameToGreet = core.getInput('who-to-greet');
+      console.log(`Hello ${nameToGreet}!`);
+      const time = (new Date()).toTimeString();
+      core.setOutput("time", time);
+      const payload = JSON.stringify(github.context.payload, undefined, 2);
+      console.log(`The event payload: ${payload}`);
+    } catch (error) {
+      core.setFailed(error.message);
+    }
+    ```
+
+    Key toolkit calls used here:
+
+    | Call | What it does |
+    |------|-------------|
+    | `core.getInput('who-to-greet')` | Reads the `who-to-greet` input value |
+    | `core.setOutput('time', time)` | Exposes `time` as an output for later steps |
+    | `core.setFailed(message)` | Marks the action as failed and sets the exit code to 1 |
+    | `github.context.payload` | The webhook event payload that triggered the workflow |
+  </Step>
+  <Step title="Commit all required files">
+    Commit `action.yml`, `index.js`, `package.json`, and the entire `node_modules/` directory. GitHub Actions runs the action directly from the repository without running `npm install`, so `node_modules` must be present.
+
+    ```bash
+    git add action.yml index.js package.json package-lock.json node_modules/
+    git commit -m "Add JavaScript action"
+    git push
+    ```
+  </Step>
+  <Step title="Test with a workflow">
+    Create `.github/workflows/test.yml` to verify the action:
+
+    ```yaml
+    name: Test Hello World action
+    on: [push]
+    jobs:
+      hello:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v3
+          - name: Hello action
+            id: hello
+            uses: ./
+            with:
+              who-to-greet: 'Mona the Octocat'
+          - name: Print greeting time
+            run: echo "Greeted at ${{ steps.hello.outputs.time }}"
+    ```
+
+    Push the workflow file and check the **Actions** tab to confirm both the greeting message and the time output appear in the logs.
+  </Step>
+</Steps>
+
+<Tip>
+Committing `node_modules` increases repository size and can create noise in diffs. Use [`@vercel/ncc`](https://github.com/vercel/ncc) to compile your action and all its dependencies into a single `dist/index.js` file. Update `action.yml` to point to `dist/index.js`, add `node_modules` to `.gitignore`, and commit only the compiled file instead.
+
+```bash
+npm install --save-dev @vercel/ncc
+npx ncc build index.js --license licenses.txt
+```
+</Tip>
+
+<Note>
+Once your action is working, you can share it with others by publishing it to the GitHub Marketplace. Update `action.yml` with a unique name, a description, and branding, then follow the steps in [Publish a GitHub Action to GitHub Marketplace](/actions/creating-actions/publishing-to-marketplace).
+</Note>

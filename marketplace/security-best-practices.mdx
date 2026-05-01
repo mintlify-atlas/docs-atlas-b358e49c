@@ -1,0 +1,89 @@
+---
+title: "Security best practices for GitHub Marketplace apps"
+description: "Security guidelines for GitHub Marketplace apps covering authentication, data protection, logging, incident response, and vulnerability management practices."
+---
+
+Apps published on GitHub Marketplace have access to customer repositories, organization data, and in some cases payment flows. A security incident affecting your app can expose sensitive code, leak private data, and erode the trust customers place in your listing. Following the practices below protects your customers, reduces your liability, and is expected as part of the GitHub Marketplace verification process.
+
+## Authorization, authentication, and access control
+
+Getting authentication right is the foundation of a secure app. Follow these principles:
+
+**Prefer GitHub Apps over OAuth Apps.** GitHub Apps operate with the principle of least privilege: they request specific, fine-grained permissions and authenticate as the app itself rather than impersonating a user. OAuth Apps receive broad scopes tied to a user account, which means a compromised token gives an attacker wide access.
+
+**Request only what you need.** Only request the OAuth scopes or GitHub App permissions that your app strictly requires to function. Requesting unnecessary permissions expands your attack surface and raises red flags during code review.
+
+**Let customers delete their account without contacting support.** Provide a self-service account deletion flow within your app. Requiring customers to email you to delete their data creates friction and is a compliance risk.
+
+**Never share tokens across app instances.** Each installation of your app must have its own credentials. Do not reuse an installation access token or OAuth token across different customers or environments.
+
+**Design with user roles in mind.** Implement role-based access control within your app so that not every authenticated user has admin-level access to your app's features.
+
+**Use unique credentials per service.** Do not share database credentials, email service accounts, or other service logins between customers. Shared credentials mean a single breach can expose data across your entire customer base.
+
+**Authenticate as the app, not as a person.** Use GitHub App JWTs, OAuth tokens, or installation access tokens for all API calls. Never use a personal access token tied to a real user account for production integrations.
+
+<Tabs>
+  <Tab title="GitHub App authentication">
+    GitHub Apps have three authentication methods depending on what you're doing:
+
+    - **JWT** — used to call app-level API endpoints (e.g., listing installations)
+    - **Installation access token** — short-lived token (1 hour) used to act on behalf of an installation
+    - **OAuth token** — used when the app needs to act on behalf of a specific user
+
+    Always use installation access tokens for repository operations rather than long-lived credentials.
+  </Tab>
+  <Tab title="OAuth App authentication">
+    OAuth Apps authenticate via the standard OAuth 2.0 authorization code flow. Store the resulting access token securely, rotate it when the user revokes and re-authorizes, and never log it.
+  </Tab>
+</Tabs>
+
+## Data protection
+
+Protecting customer data at rest and in transit is a baseline requirement:
+
+- **Use HTTPS for all communication.** Every endpoint your app exposes must use HTTPS with a valid TLS certificate from a trusted certificate authority. Never allow plaintext HTTP connections to carry customer data.
+- **Store secrets as environment variables.** Your GitHub App's client ID, client secret, and private key must be stored as environment variables or in a secrets manager — never hardcoded in source code or committed to a repository.
+- **Delete user data within 30 days of a deletion request.** When a customer requests account deletion, you must remove all their GitHub user data from your systems within 30 days. Document this process in your privacy policy.
+- **Never ask for the user's GitHub password.** Your app must never request or store a customer's GitHub password. All authentication must go through GitHub's OAuth or GitHub App flows.
+- **Encrypt tokens and secrets at rest.** Tokens, client IDs, client secrets, and private keys stored in your database or file system must be encrypted. Use an established encryption library and manage encryption keys separately from encrypted data.
+
+## Logging and monitoring
+
+Sufficient logging lets you detect attacks, investigate incidents, and demonstrate compliance:
+
+**Retention policy:**
+- Retain application logs for at least **30 days** in a queryable, active store
+- Archive logs for at least **one year** in cold storage
+
+**Your security log must capture:**
+
+| Event type | Examples |
+|---|---|
+| Authentication events | Logins, logouts, failed attempts, token issuance |
+| Configuration changes | Permission changes, webhook updates, plan modifications |
+| Object reads and writes | Access to customer data, repository contents, or billing records |
+| Permission changes | Role assignments, scope changes |
+| Role elevations | Admin promotions, sudo sessions |
+| Metadata | Timestamp (UTC), source IP address, user or app identity |
+
+## Incident response
+
+Security incidents are inevitable at scale. Having a clear plan before an incident occurs significantly reduces damage:
+
+- **Define your incident response plan** before you go live. At minimum, it should cover detection, containment, eradication, recovery, and post-mortem steps.
+- **Notify GitHub within 24 hours** of confirming a security incident that affects Marketplace customers or involves GitHub data. Contact GitHub Security at [security@github.com](mailto:security@github.com).
+- **Notify affected customers promptly.** If customer data was exposed, notify those customers as soon as possible and provide clear guidance on what they should do next.
+
+<Warning>
+  Failure to notify GitHub of a confirmed security incident involving customer data may result in your listing being removed from Marketplace.
+</Warning>
+
+## Vulnerability management
+
+Proactive security reduces the likelihood of incidents occurring in the first place:
+
+- **Conduct regular vulnerability scans.** Run automated static analysis, dependency scanning, and dynamic application security testing (DAST) against your app on a scheduled basis — at minimum before every release.
+- **Establish a patch management policy.** Define maximum remediation timelines for critical, high, medium, and low severity vulnerabilities. Critical vulnerabilities should be patched within 24–72 hours of discovery.
+- **Keep dependencies up to date.** Use a dependency management tool (such as Dependabot, Renovate, or Snyk) to receive alerts when your dependencies have known vulnerabilities.
+- **Provide a responsible disclosure channel.** Publish a security policy (e.g., a `SECURITY.md` in your repository) that tells researchers how to report vulnerabilities to you privately.

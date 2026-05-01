@@ -1,0 +1,61 @@
+---
+title: "GitHub Packages: host and share software packages"
+description: "GitHub Packages is a registry for hosting npm, Docker, Maven, NuGet, RubyGems, and Gradle packages alongside your source code and CI/CD pipelines."
+---
+
+GitHub Packages is a software package hosting service that integrates directly with GitHub, letting you host packages close to your source code and CI/CD pipelines. You can publish and consume packages within your organization or share them publicly, all using familiar package manager tooling without managing a separate registry.
+
+## Supported package types
+
+GitHub Packages supports the following package ecosystems:
+
+| Package type | Ecosystem | Registry URL |
+|---|---|---|
+| npm | Node.js | `https://npm.pkg.github.com` |
+| Docker / OCI | Containers | `https://ghcr.io` |
+| Maven | Java, Kotlin | `https://maven.pkg.github.com` |
+| Gradle | Java | `https://maven.pkg.github.com` |
+| NuGet | .NET | `https://nuget.pkg.github.com` |
+| RubyGems | Ruby | `https://rubygems.pkg.github.com` |
+
+## Storage and billing
+
+Public packages receive free storage and data transfer. For private packages, storage and outbound data transfer count against your account's GitHub Packages quota.
+
+<Note>
+  Data transfer within GitHub Actions on the same hosted runner is free, even for private packages. Charges apply when data is transferred outside of GitHub Actions or to external consumers.
+</Note>
+
+## Authentication
+
+To publish or install private packages, you must authenticate with GitHub Packages. There are two main approaches:
+
+- **Personal access token (classic):** Create a token with the `read:packages`, `write:packages`, and (if needed) `delete:packages` scopes. Use this token as your password when configuring your package manager.
+- **`GITHUB_TOKEN` in Actions:** Workflows can authenticate automatically without storing a PAT. GitHub provides a `GITHUB_TOKEN` secret in every workflow run that has the required package permissions.
+
+<Note>
+  In GitHub Actions, use `${{ secrets.GITHUB_TOKEN }}` to authenticate with GitHub Packages without creating or storing a personal access token. The token is automatically scoped to the repository running the workflow.
+</Note>
+
+## Publishing packages
+
+Each package type uses its own client and configuration. The general flow is:
+
+1. Configure your package manager to point at GitHub's registry URL.
+2. Authenticate using a personal access token or `GITHUB_TOKEN`.
+3. Run your package manager's publish command.
+
+See [Publishing packages](/packages/publishing) for step-by-step instructions for each ecosystem.
+
+## Package visibility
+
+By default, a package inherits the visibility of the repository it's linked to — a package published from a public repository is public, and one from a private repository is private. For container images hosted on GitHub Container Registry (`ghcr.io`), you can set visibility independently of any repository.
+
+<CardGroup cols={2}>
+  <Card title="Container Registry" href="/packages/container-registry" icon="box-archive">
+    Push, pull, and manage Docker and OCI container images at ghcr.io with granular access control.
+  </Card>
+  <Card title="Publishing packages" href="/packages/publishing" icon="upload">
+    Step-by-step instructions for publishing npm, Maven, Gradle, NuGet, and RubyGems packages.
+  </Card>
+</CardGroup>

@@ -1,0 +1,154 @@
+---
+title: "GitHub Actions: automate your software workflows"
+description: "GitHub Actions is a CI/CD platform built into GitHub for automating builds, tests, and deployments using workflows, jobs, steps, and reusable actions."
+---
+
+GitHub Actions is a continuous integration and continuous delivery (CI/CD) platform built directly into GitHub. It lets you automate your build, test, and deployment pipelines by writing workflows that respond to events in your repository—such as a push, a pull request, or a scheduled timer. You define your automation in YAML files stored alongside your code, and GitHub runs those workflows on managed virtual machines called runners.
+
+## Key concepts
+
+Understanding a few core terms will help you read and write workflows with confidence.
+
+<AccordionGroup>
+  <Accordion title="Workflow">
+    A workflow is a configurable automated process defined in a YAML file inside `.github/workflows/`. Each workflow contains one or more jobs and is triggered by one or more events.
+  </Accordion>
+  <Accordion title="Event">
+    An event is a specific activity that triggers a workflow run. Common events include `push`, `pull_request`, `schedule`, and `workflow_dispatch` (manual trigger).
+  </Accordion>
+  <Accordion title="Job">
+    A job is a set of steps that run sequentially on the same runner. Jobs in a workflow run in parallel by default, but you can configure dependencies between them using `needs`.
+  </Accordion>
+  <Accordion title="Step">
+    A step is an individual task within a job. Steps run commands (`run`) or use pre-built actions (`uses`) in order, sharing the same runner environment and filesystem.
+  </Accordion>
+  <Accordion title="Action">
+    An action is a reusable unit of code that performs a single, composable task—such as checking out your repository or setting up a language runtime. You can use actions from the GitHub Marketplace, from other repositories, or from your own codebase.
+  </Accordion>
+  <Accordion title="Runner">
+    A runner is a server that executes workflow jobs. GitHub provides hosted runners with common operating systems; you can also host your own runners for custom hardware or software requirements.
+  </Accordion>
+</AccordionGroup>
+
+## Workflow file structure
+
+A workflow file lives in `.github/workflows/` and uses YAML syntax. The example below shows a minimal CI workflow that checks out your code and runs tests on every push or pull request to the `main` branch.
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run tests
+        run: npm test
+```
+
+The top-level keys serve distinct roles:
+
+| Key | Purpose |
+|-----|---------|
+| `name` | Display name shown in the Actions tab |
+| `on` | Events that trigger the workflow |
+| `jobs` | Map of one or more jobs to run |
+| `runs-on` | Runner environment for the job |
+| `steps` | Ordered list of tasks in the job |
+
+## Triggers
+
+The `on` key controls when a workflow runs. You can specify a single event, a list of events, or configure each event with filters.
+
+<Tabs>
+  <Tab title="push / pull_request">
+    Run a workflow whenever code is pushed or a pull request is opened against specific branches or paths.
+
+    ```yaml
+    on:
+      push:
+        branches: [main, release/**]
+        paths:
+          - 'src/**'
+      pull_request:
+        branches: [main]
+    ```
+  </Tab>
+  <Tab title="schedule">
+    Run a workflow on a recurring schedule using cron syntax (times are in UTC).
+
+    ```yaml
+    on:
+      schedule:
+        - cron: '0 8 * * 1-5'   # 08:00 UTC, Monday–Friday
+    ```
+  </Tab>
+  <Tab title="workflow_dispatch">
+    Allow anyone with write access to trigger the workflow manually from the Actions tab or via the API.
+
+    ```yaml
+    on:
+      workflow_dispatch:
+        inputs:
+          environment:
+            description: 'Target environment'
+            required: true
+            default: 'staging'
+    ```
+  </Tab>
+  <Tab title="Multiple events">
+    Combine multiple events in a list when a single trigger isn't enough.
+
+    ```yaml
+    on: [push, pull_request, workflow_dispatch]
+    ```
+  </Tab>
+</Tabs>
+
+## Runners
+
+A runner is the compute environment where your job executes. You choose a runner by setting `runs-on` on each job.
+
+### GitHub-hosted runners
+
+GitHub provides managed runners that are provisioned fresh for each job. The most commonly used images are:
+
+| Label | Operating system |
+|-------|-----------------|
+| `ubuntu-latest` | Ubuntu (recommended for most workloads) |
+| `windows-latest` | Windows Server |
+| `macos-latest` | macOS |
+
+GitHub-hosted runners include popular tools—Node.js, Python, Docker, and more—pre-installed. Because each run starts from a clean image, you don't need to worry about state from previous jobs.
+
+### Self-hosted runners
+
+Self-hosted runners let you run jobs on your own infrastructure. This is useful when you need specific hardware, access to an on-premises network, or a custom software environment. You register a self-hosted runner in your repository, organization, or enterprise settings, then reference it with a label:
+
+```yaml
+jobs:
+  build:
+    runs-on: self-hosted
+```
+
+<Warning>
+Self-hosted runners on public repositories pose a security risk: a malicious pull request could execute arbitrary code on your machine. Use self-hosted runners only with private repositories or after carefully reviewing the security implications.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Quickstart" icon="rocket" href="/actions/quickstart">
+    Create your first workflow in minutes and see it run in the Actions tab.
+  </Card>
+  <Card title="Creating actions" icon="code" href="/actions/creating-actions/docker-container-action">
+    Build reusable Docker container or JavaScript actions to share with your team or the Marketplace.
+  </Card>
+  <Card title="Managing workflows" icon="list" href="/actions/managing-workflows/viewing-run-history">
+    View run history, read logs, and store build artifacts from your workflow runs.
+  </Card>
+</CardGroup>
